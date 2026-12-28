@@ -5,10 +5,12 @@ wheel:Hide()
 wheel:SetAllPoints(UIParent)
 wheel:SetFrameStrata("FULLSCREEN_DIALOG")
 wheel:EnableMouse(true)
-table.insert(UISpecialFrames, "EmoteWheelFrame")
+local radius, margin = 220, 80
+local closeDistance = radius + margin
+local closeArmed = false
 
 local disk = CreateFrame("Frame", nil, wheel)
-disk:SetSize(440,440)
+disk:SetSize(radius*2,radius*2)
 local function texture(layer, file, size)
     local t = disk:CreateTexture(nil,layer)
     if file then t:SetTexture(media..file..".png") end
@@ -127,13 +129,14 @@ local function showPage(page)
     current=page
     local home=page==root
     hub:SetShown(home and #favorites>0)
-    center:SetShown(not home or #favorites==0)
+    center:SetShown(not home)
     logo:SetShown(not home or #favorites==0)
     for i,t in ipairs(shortcuts) do
         t:SetShown(home and pins[i]~=nil)
         if pins[i] then glyph(t,pins[i].icon) end
     end
-    center:SetText(#history>0 and ns.L[2] or ns.L[3])
+    logo:SetPoint("CENTER",0,home and 0 or 10)
+    center:SetText(ns.L[2])
     for i,s in ipairs(slots) do
         local item=page[i]
         s.bg:SetShown(item~=nil)
@@ -188,7 +191,6 @@ local function hit(x,y)
 end
 
 local function perform(item)
-    wheel:Hide()
     local send=C_ChatInfo and C_ChatInfo.PerformEmote or DoEmote
     send(item.token)
 end
@@ -200,6 +202,7 @@ local function updateDrag(x,y)
         local dx,dy=x-drag.x,y-drag.y
         if dx*dx+dy*dy<6*6 then return end
         drag.active=true
+        closeArmed=false
         selectSlot(-1)
         shortcuts[drag.from]:SetAlpha(.3)
         glyph(ghost,pins[drag.from].icon)
@@ -219,7 +222,19 @@ end
 
 wheel:SetScript("OnUpdate",function()
     local x,y=pointer()
-    if drag then updateDrag(x,y) else selectSlot(hit(x,y)) end
+    if drag then
+        updateDrag(x,y)
+        return
+    end
+    if not x then return end
+    -- Clamping the wheel in a screen corner can put the cursor outside at open.
+    if x*x+y*y <= closeDistance*closeDistance then
+        closeArmed=true
+    elseif closeArmed then
+        wheel:Hide()
+        return
+    end
+    selectSlot(hit(x,y))
 end)
 
 wheel:SetScript("OnMouseUp",function(_,button)
@@ -241,14 +256,14 @@ wheel:SetScript("OnMouseDown",function(_,button)
     if drag then cancelDrag() return end
     local x,y=pointer()
     local index=hit(x,y)
-    if button=="LeftButton" and index==0 and current==root and #favorites>0 then
+    if button=="RightButton" and x and x*x+y*y>radius*radius then
+        wheel:Hide()
+    elseif button=="LeftButton" and index==0 and current==root and #favorites>0 then
         history[1]=root
         showPage(favorites)
-    elseif button=="RightButton" or index==0 then
-        if #history==0 then wheel:Hide() else showPage(table.remove(history)) end
-    elseif index<0 then
-        wheel:Hide()
-    elseif button=="LeftButton" then
+    elseif button=="RightButton" or (button=="LeftButton" and index==0) then
+        if #history>0 then showPage(table.remove(history)) end
+    elseif button=="LeftButton" and index>0 then
         local item=entry(index)
         if item.token and IsShiftKeyDown() then
             if not togglePin(item) then
@@ -272,7 +287,7 @@ wheel:SetScript("OnMouseDown",function(_,button)
 end)
 
 function EmoteWheel_Toggle()
-    if wheel:IsShown() then wheel:Hide() return end
+    if wheel:IsShown() then return end
     if not root then
         root=ns.build()
         EmoteWheelDB.favorites=EmoteWheelDB.favorites or {}
@@ -284,10 +299,13 @@ function EmoteWheel_Toggle()
     disk:SetScale(math.min(1,w/448,h/448))
     local scale=disk:GetScale()
     local function clamp(pos,max)
-        return math.max(220,math.min(pos/scale,max/scale-220))
+        return math.max(radius,math.min(pos/scale,max/scale-radius))
     end
     disk:ClearAllPoints()
-    disk:SetPoint("CENTER",UIParent,"BOTTOMLEFT",clamp(x,w),clamp(y,h))
+    local cx,cy=clamp(x,w),clamp(y,h)
+    disk:SetPoint("CENTER",UIParent,"BOTTOMLEFT",cx,cy)
+    local dx,dy=x/scale-cx,y/scale-cy
+    closeArmed=dx*dx+dy*dy<=closeDistance*closeDistance
     showPage(root)
     wheel:Show()
 end

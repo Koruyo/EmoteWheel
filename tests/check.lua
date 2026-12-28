@@ -88,25 +88,42 @@ local function click(i,n,r)
     wheel:OnMouseUp("LeftButton")
 end
 local root=ns.build()
+x,y=0,720
+EmoteWheel_Toggle()
+wheel:OnUpdate()
+assert(wheel:IsShown() and disk.x==220 and disk.y==500)
 for i,c in ipairs(root) do
+    click(i,#root)
     for j,g in ipairs(c.children) do
+        click(j,#c.children)
         for k,item in ipairs(g.children) do
-            x,y,performed=0,720,nil
-            EmoteWheel_Toggle()
-            assert(disk.x==220 and disk.y==500)
-            click(i,#root)
-            click(j,#c.children)
+            performed=nil
             click(k,#g.children)
-            assert(performed==item.token and not wheel:IsShown(),item.token)
+            assert(performed==item.token and wheel:IsShown(),item.token)
         end
+        wheel:OnMouseDown("RightButton")
     end
+    click(1,1,0)
 end
+click(1,1,0)
+wheel:OnMouseDown("RightButton")
+assert(wheel:IsShown())
+click(2,8)
+click(1,4)
+click(1,1,250)
+assert(wheel:IsShown())
+wheel:OnMouseDown("RightButton")
+assert(not wheel:IsShown())
+x,y=640,360
 EmoteWheel_Toggle()
 click(2,8)
-wheel:OnMouseDown("RightButton")
-x,y=disk.x,disk.y
-wheel:OnMouseDown("LeftButton")
+point(1,1,299)
+wheel:OnUpdate()
+assert(wheel:IsShown())
+point(1,1,301)
+wheel:OnUpdate()
 assert(not wheel:IsShown())
+print("OK: repeated selections, outside click, close distance, corner opening")
 print("OK: 251 emotes, 11 locales, paging, minimap, edge clamping and navigation")
 
 local laughs=root[2].children[1].children
@@ -124,14 +141,13 @@ click(2,4)
 click(1,8)
 assert(full and not performed and wheel:IsShown())
 shift=false
-EmoteWheel_Toggle()
+wheel:OnMouseDown("RightButton")
+wheel:OnMouseDown("RightButton")
 for i=1,8 do
     performed=nil
-    EmoteWheel_Toggle()
     click(i,8,52)
-    assert(performed==laughs[i].token and not wheel:IsShown())
+    assert(performed==laughs[i].token and wheel:IsShown())
 end
-EmoteWheel_Toggle()
 shift=true
 click(2,8,52)
 local saved=EmoteWheelDB.favorites
@@ -157,9 +173,11 @@ drop(3,52,true)
 assert(saved[2]==laughs[3].token and saved[3]=="LAUGH")
 local moved,ordered=ns.favorites(ns.build(),saved)
 assert(moved[3].pin==3 and ordered[2].token=="LAUGH")
-for _,radius in ipairs({0,136,250}) do
+for _,radius in ipairs({0,136,250,350}) do
     start(3)
     drop(1,radius)
+    wheel:OnUpdate()
+    assert(wheel:IsShown())
     assert(saved[3]=="LAUGH" and saved[1]==nil)
 end
 start(3)
@@ -177,9 +195,8 @@ assert(saved[3]=="LAUGH" and saved[1]==nil)
 start(3)
 x=x+2
 wheel:OnMouseUp("LeftButton")
-assert(performed=="LAUGH" and not wheel:IsShown())
+assert(performed=="LAUGH" and wheel:IsShown())
 performed=nil
-EmoteWheel_Toggle()
 start(3)
 drop(2)
 start(2)
@@ -192,9 +209,10 @@ shift=false
 performed=nil
 click(1,1,0)
 click(2,7)
-assert(performed==laughs[3].token)
-EmoteWheel_Toggle()
-click(1,1,0)
+assert(performed==laughs[3].token and wheel:IsShown())
+performed=nil
+click(1,7)
+assert(performed=="LAUGH" and wheel:IsShown())
 shift=true
 for n=7,1,-1 do click(1,n) end
 assert(next(saved)==nil and wheel:IsShown())

@@ -10,7 +10,9 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 2. WoW neu starten. Unter **Optionen → Tastaturbelegung → AddOns → EmoteWheel** eine freie Taste wählen.
 3. Taste einmal drücken, das Minimap-Symbol anklicken oder `/ew` eingeben. Das Rad öffnet sich am Mauszeiger und bleibt am Bildschirmrand sichtbar.
 
-**Linksklick** wählt einen Eintrag. **Rechtsklick** oder ein Klick auf die Mitte führt eine Ebene zurück. **Esc**, erneuter Tastendruck oder ein Linksklick außerhalb des Rads schließt es.
+**Linksklick** führt ein Emote aus. Das Rad bleibt auf derselben Seite offen, auch bei Favoriten. Im Untermenü führt ein **Rechtsklick im Rad** oder ein Klick auf die Mitte eine Ebene zurück.
+
+**Schließen** kannst du das Rad mit einem Rechtsklick außerhalb oder indem du die Maus mehr als 80 UI-Pixel über den Rand hinausbewegst. Beim Verschieben eines Favoriten ist das automatische Schließen pausiert.
 
 Das Minimap-Symbol lässt sich ziehen und mit Rechtsklick ausblenden. `/ew map` schaltet es wieder ein. Die Position wird accountweit gespeichert. LibDataBroker und LibDBIcon sind optional.
 
