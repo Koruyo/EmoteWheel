@@ -20,6 +20,9 @@ for _,locale in ipairs({"enUS","deDE","frFR","itIT","esES","esMX","ptBR","ruRU",
     lang=locale
     load("Locales")
     local root=ns.build()
+    local names=0
+    for _ in pairs(ns.soundNames) do names=names+1 end
+    assert(names==52 and #ns.settingsText==5)
     assert(#root==8 and #ns.L==6 and #ns.favText==4)
     assert(root[8].children[6].label~="Habits" or lang=="enUS")
 end
@@ -43,6 +46,12 @@ EMOTE61_TOKEN,EMOTE62_TOKEN=nil,nil
 local x,y,performed,loader,disk
 local function noop() end
 local methods={
+    SetText=function(self,text) self.text=text end,
+    GetText=function(self) return rawget(self,"text") or "" end,
+    SetChecked=function(self,on) self.checked=on end,
+    GetChecked=function(self) return self.checked end,
+    SetShown=function(self,on) self.visible=on end,
+    GetThumbTexture=function(self) return self end,
     Show=function(self) self.visible=true end,
     Hide=function(self) self.visible=false if rawget(self,"OnHide") then self:OnHide() end end,
     IsShown=function(self) return self.visible end,
@@ -54,8 +63,11 @@ local methods={
     GetCenter=function(self) return self.x,self.y end,
     GetWidth=function() return 1280 end, GetHeight=function() return 720 end,
 }
-function CreateFrame(_,name,parent)
+local frames={}
+function CreateFrame(kind,name,parent)
     local f=setmetatable({},{__index=function(_,k) return methods[k] or noop end})
+    f.kind,f.parent=kind,parent
+    frames[#frames+1]=f
     if name then _G[name]=f end
     if parent and parent==EmoteWheelFrame then disk=f end
     loader=f
@@ -71,17 +83,20 @@ function IsShiftKeyDown() return shift end
 GameTooltip=CreateFrame()
 UIErrorsFrame={AddMessage=function(_,message) full=message==ns.favText[4] end}
 load("Sounds")
+local path
 local played,stopped,race=nil,nil,1
 function UnitRace() return "Human","Human",race end
 function PlaySoundFile(file,channel)
     assert(channel=="SFX")
     played=file:match("([a-z]+)%.ogg$")
-    local f=assert(io.open("Media/Sounds/"..played..".ogg","rb"))
+    path=file:gsub("\\","/"):match("Media/Sounds/.*$")
+    local f=assert(io.open(path,"rb"))
     assert(f:read(4)=="OggS")
     f:close()
     return true,42
 end
 function StopSound(handle) assert(handle==42) stopped=true end
+load("Settings")
 load("Wheel")
 load("Minimap")
 loader:OnEvent()
@@ -284,3 +299,63 @@ print("OK: local SFX, mute, voiced tokens, race-specific sounds")
 C_ChatInfo={PerformEmote=function() return true end}
 click(4,8)
 assert(not played)
+
+-- Exercise the minimap callback and real controls against the frame stubs.
+EmoteWheelMinimapButton:OnClick("RightButton")
+assert(EmoteWheelSettings:IsShown() and not wheel:IsShown())
+local function firstRow()
+    for _,f in ipairs(frames) do
+        if f.parent==EmoteWheelSettings and rawget(f,"item") then return f end
+    end
+end
+local search=EmoteWheelSoundSearch
+search:SetText("BARK")
+search:OnTextChanged()
+local row=firstRow()
+assert(row.item.id=="bark" and row.item.title=="Bellen")
+row.check:SetChecked(false)
+row.check:OnClick()
+played=nil
+ns.playEffect("BARK")
+assert(not played and EmoteWheelDB.disabledSounds.bark)
+ns.playEffect("MEOW")
+assert(played=="meow")
+performed=nil
+ns.setMuted(true)
+EmoteWheelVolume:OnValueChanged(40)
+row.preview:OnClick()
+assert(path=="Media/Sounds/40/bark.ogg" and not performed and not ns.enabled("bark"))
+ns.setMuted(false)
+row.check:SetChecked(true)
+row.check:OnClick()
+assert(ns.enabled("bark"))
+for level=0,100,10 do
+    EmoteWheelVolume:OnValueChanged(level)
+    for id in pairs(files) do
+        played=nil
+        ns.preview(id)
+        if level==0 then assert(not played) else
+            local folder=level==100 and "" or level.."/"
+            assert(path=="Media/Sounds/"..folder..id..".ogg")
+        end
+    end
+end
+EmoteWheelVolume:OnValueChanged(73)
+ns.playEffect("BARK")
+assert(path=="Media/Sounds/70/bark.ogg")
+search:SetText("Bellen")
+search:OnTextChanged()
+assert(firstRow().item.id=="bark")
+search:SetText("___")
+search:OnTextChanged()
+assert(not firstRow())
+search:SetText("")
+search:OnTextChanged()
+local startId=firstRow().item.id
+EmoteWheelSettings:OnMouseWheel(-1)
+assert(firstRow().item.id~=startId)
+SlashCmdList.EMOTEWHEEL("settings")
+assert(not EmoteWheelSettings:IsShown())
+SlashCmdList.EMOTEWHEEL("settings")
+assert(EmoteWheelSettings:IsShown() and ns.volume()==70)
+print("OK: settings, minimap, search, mute, preview, paging, all 520 audio files")

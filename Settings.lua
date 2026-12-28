@@ -1,0 +1,185 @@
+local _,ns=...
+local L=ns.settingsText
+local panel
+local rowsPerPage=8
+
+local function label(parent,text,x,y,font)
+    local t=parent:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
+    t:SetPoint("TOPLEFT",x,-y)
+    t:SetText(text)
+    return t
+end
+
+local function button(parent,text,x,y,width,action)
+    local b=CreateFrame("Button",nil,parent,"UIPanelButtonTemplate")
+    b:SetSize(width,25)
+    b:SetPoint("TOPLEFT",x,-y)
+    b:SetText(text)
+    b:SetScript("OnClick",action)
+    return b
+end
+
+local function check(parent,x,y,action)
+    local c=CreateFrame("CheckButton",nil,parent,"UICheckButtonTemplate")
+    c:SetSize(28,28)
+    c:SetPoint("TOPLEFT",x,-y)
+    c:SetScript("OnClick",function(self) action(self:GetChecked()) end)
+    return c
+end
+
+local function createPanel()
+    local frame=CreateFrame("Frame","EmoteWheelSettings",UIParent,"BackdropTemplate")
+    frame:Hide()
+    frame:SetSize(554,536)
+    frame:SetPoint("CENTER")
+    frame:SetFrameStrata("DIALOG")
+    frame:SetClampedToScreen(true)
+    frame:SetMovable(true)
+    frame:EnableMouse(true)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart",frame.StartMoving)
+    frame:SetScript("OnDragStop",frame.StopMovingOrSizing)
+    frame:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=14,
+        insets={left=3,right=3,top=3,bottom=3}})
+    frame:SetBackdropColor(.045,.065,.105,.98)
+    frame:SetBackdropBorderColor(.93,.73,.4)
+    table.insert(UISpecialFrames,"EmoteWheelSettings")
+    local close=CreateFrame("Button",nil,frame,"UIPanelCloseButton")
+    close:SetPoint("TOPRIGHT",-4,-4)
+    label(frame,"|cff42e1ccEmote|rWheel",22,18,"GameFontNormalLarge")
+    local master=check(frame,192,12,function(on) ns.setMuted(not on) end)
+    label(frame,L[1],224,20)
+    label(frame,L[2],22,57,"GameFontNormal")
+    local percent=label(frame,"",482,57)
+    local slider=CreateFrame("Slider","EmoteWheelVolume",frame)
+    slider:SetSize(302,22)
+    slider:SetPoint("TOPLEFT",158,-52)
+    slider:SetOrientation("HORIZONTAL")
+    slider:SetMinMaxValues(0,100)
+    slider:SetValueStep(10)
+    slider:SetObeyStepOnDrag(true)
+    local rail=slider:CreateTexture(nil,"BACKGROUND")
+    rail:SetPoint("CENTER")
+    rail:SetSize(302,5)
+    rail:SetColorTexture(.16,.3,.38,1)
+    slider:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
+    slider:GetThumbTexture():SetSize(30,30)
+    local search=CreateFrame("EditBox","EmoteWheelSoundSearch",frame,"InputBoxTemplate")
+    search:SetSize(496,28)
+    search:SetPoint("TOPLEFT",30,-85)
+    search:SetAutoFocus(false)
+    local hint=label(search,L[3],2,8,"GameFontDisable")
+    search:SetScript("OnEscapePressed",function(self) self:SetText("") self:ClearFocus() end)
+    search:SetScript("OnEnterPressed",function(self) self:ClearFocus() end)
+
+    local all,filtered,rows=ns.soundList(),{},{}
+    local page,pages=1,1
+    local status=label(frame,"",0,0,"GameFontNormal")
+    status:ClearAllPoints()
+    status:SetPoint("BOTTOM",0,23)
+    local empty=label(frame,L[5],26,143)
+    local function turn(delta)
+        page=math.max(1,math.min(pages,page+delta))
+        ns.refreshSettings()
+    end
+    local prev=button(frame,"<",18,493,58,function() turn(-1) end)
+    local nextPage=button(frame,">",478,493,58,function() turn(1) end)
+    frame:EnableMouseWheel(true)
+    frame:SetScript("OnMouseWheel",function(_,delta) turn(delta>0 and -1 or 1) end)
+
+    for i=1,rowsPerPage do
+        local row=CreateFrame("Frame",nil,frame)
+        rows[i]=row
+        row:SetSize(518,43)
+        row:SetPoint("TOPLEFT",18,-120-(i-1)*46)
+        local bg=row:CreateTexture(nil,"BACKGROUND")
+        bg:SetAllPoints()
+        bg:SetColorTexture(.12,.21,.3,i%2==1 and .57 or .28)
+        row.check=check(row,3,7,function(on)
+            ns.setEnabled(row.item.id,on)
+            ns.refreshSettings()
+        end)
+        row.icon=row:CreateTexture(nil,"ARTWORK")
+        row.icon:SetSize(29,29)
+        row.icon:SetPoint("LEFT",35,0)
+        row.icon:SetTexture("Interface\\AddOns\\EmoteWheel\\Media\\Emotes.png")
+        row.title=label(row,"",76,6)
+        row.desc=label(row,"",76,23,"GameFontHighlightSmall")
+        for _,field in ipairs({row.title,row.desc}) do
+            field:SetWidth(310)
+            field:SetJustifyH("LEFT")
+            field:SetMaxLines(1)
+        end
+        row.desc:SetTextColor(.65,.76,.82)
+        row.preview=button(row,L[4],393,9,119,function() ns.preview(row.item.id) end)
+        row:EnableMouse(true)
+        row:SetScript("OnEnter",function(self)
+            GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+            GameTooltip:AddLine(self.item.title,1,.82,.36)
+            GameTooltip:AddLine(self.item.description,1,1,1,true)
+            GameTooltip:Show()
+        end)
+        row:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    end
+
+    function ns.refreshSettings()
+        master:SetChecked(not EmoteWheelDB.muteEffects)
+        percent:SetText(ns.volume().."%")
+        status:SetText(page.." / "..pages)
+        empty:SetShown(#filtered==0)
+        prev:SetEnabled(page>1)
+        nextPage:SetEnabled(page<pages)
+        for i,row in ipairs(rows) do
+            local item=filtered[(page-1)*rowsPerPage+i]
+            row.item=item
+            row:SetShown(item~=nil)
+            if item then
+                local enabled=ns.enabled(item.id)
+                row.check:SetChecked(enabled)
+                row.title:SetText(item.title)
+                row.desc:SetText(item.description)
+                row.title:SetTextColor(enabled and 1 or .52,enabled and .88 or .52,enabled and .58 or .52)
+                row.preview:SetEnabled(ns.volume()>0)
+                row.icon:SetShown(item.icon~=nil)
+                if item.icon then
+                    local u,v=item.icon%16/16,math.floor(item.icon/16)/16
+                    row.icon:SetTexCoord(u,u+1/16,v,v+1/16)
+                end
+            end
+        end
+    end
+    local function filter()
+        local query=search:GetText():lower()
+        hint:SetShown(query=="")
+        filtered={}
+        for _,item in ipairs(all) do
+            if item.search:find(query,1,true) then filtered[#filtered+1]=item end
+        end
+        page,pages=1,math.max(1,math.ceil(#filtered/rowsPerPage))
+        ns.refreshSettings()
+    end
+    search:SetScript("OnTextChanged",filter)
+    slider:SetValue(ns.volume())
+    slider:SetScript("OnValueChanged",function(_,value)
+        local level=math.floor(value/10+.5)*10
+        if level==ns.volume() then return end
+        ns.stopEffect()
+        EmoteWheelDB.volume=level
+        ns.refreshSettings()
+    end)
+    frame:SetScript("OnHide",function()
+        ns.stopEffect()
+        search:ClearFocus()
+        GameTooltip:Hide()
+    end)
+    filter()
+    return frame
+end
+
+function ns.toggleSettings()
+    if not panel then panel=createPanel() end
+    if panel:IsShown() then panel:Hide() return end
+    EmoteWheelFrame:Hide()
+    ns.refreshSettings()
+    panel:Show()
+end

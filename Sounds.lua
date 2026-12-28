@@ -1,7 +1,8 @@
 local _, ns = ...
 local path = "Interface\\AddOns\\EmoteWheel\\Media\\Sounds\\"
-local effects = {}
+local effects, catalog = {}, {}
 local function assign(effect,tokens)
+    if effect then catalog[effect]=tokens end
     for token in tokens:gmatch("%S+") do
         effects[token]=effect
     end
@@ -80,15 +81,76 @@ function ns.initSounds()
     end
 end
 
-local previous
+-- Keep a complete preview list even for effects replaced by racial voices.
+function ns.soundList()
+    local items={}
+    local function collect(page)
+        for _,item in ipairs(page) do
+            if item.children then collect(item.children) else items[item.token]=item end
+        end
+    end
+    collect(ns.build())
+    local list={}
+    for id,tokens in pairs(catalog) do
+        local names,icon={}
+        for token in tokens:gmatch("%S+") do
+            local item=items[token]
+            if item then
+                names[#names+1]=item.label
+                icon=icon or item.icon
+            end
+        end
+        local title=ns.soundNames[id]
+        local text=table.concat(names,", ")
+        list[#list+1]={id=id,title=title,icon=icon,description=text,
+            search=(title.." "..text.." "..tokens.." "..id):lower()}
+    end
+    table.sort(list,function(a,b) return a.title<b.title end)
+    return list
+end
+
+local previous, playing
+function ns.stopEffect()
+    if previous then StopSound(previous,60) end
+    previous,playing=nil,nil
+end
+
+function ns.setMuted(muted)
+    EmoteWheelDB.muteEffects=muted
+    if muted then ns.stopEffect() end
+    if ns.refreshSettings then ns.refreshSettings() end
+end
+
+function ns.enabled(id)
+    local disabled=EmoteWheelDB.disabledSounds
+    return not (disabled and disabled[id])
+end
+
+function ns.setEnabled(id,enabled)
+    local db=EmoteWheelDB
+    db.disabledSounds=db.disabledSounds or {}
+    db.disabledSounds[id]=not enabled or nil
+    if not enabled and playing==id then ns.stopEffect() end
+end
+
+function ns.volume()
+    return EmoteWheelDB.volume or 100
+end
+
+local function play(id,preview)
+    ns.stopEffect()
+    local volume=ns.volume()
+    if not id or volume==0 then return end
+    if not preview and (EmoteWheelDB.muteEffects or not ns.enabled(id)) then return end
+    local folder=volume==100 and "" or volume.."\\"
+    local ok,handle=PlaySoundFile(path..folder..id..".ogg","SFX")
+    if ok then previous,playing=handle,id end
+end
+
+function ns.preview(id)
+    play(id,true)
+end
+
 function ns.playEffect(token)
-    local effect=effects[token]
-    if previous then
-        StopSound(previous,60)
-        previous=nil
-    end
-    if effect and not EmoteWheelDB.muteEffects then
-        local ok,handle=PlaySoundFile(path..effect..".ogg","SFX")
-        if ok then previous=handle end
-    end
+    play(effects[token],false)
 end

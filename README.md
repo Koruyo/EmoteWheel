@@ -14,7 +14,7 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 **Schließen** kannst du das Rad mit einem Rechtsklick außerhalb oder indem du die Maus mehr als 80 UI-Pixel über den Rand hinausbewegst. Beim Verschieben eines Favoriten ist das automatische Schließen pausiert.
 
-Das Minimap-Symbol lässt sich ziehen und mit Rechtsklick ausblenden. `/ew map` schaltet es wieder ein. Die Position wird accountweit gespeichert. LibDataBroker und LibDBIcon sind optional.
+Das Minimap-Symbol lässt sich ziehen. Rechtsklick öffnet die Soundeinstellungen. `/ew map` blendet das Symbol aus oder wieder ein. Die Position wird accountweit gespeichert. LibDataBroker und LibDBIcon sind optional.
 
 ## Favoriten
 
@@ -24,6 +24,15 @@ Mit **Umschalt + Linksklick** auf ein Emote heftest du es an den nächsten freie
 - **Klick auf ein Symbol im Innenring** führt das Emote sofort aus.
 - **Klick auf den Stern in der Mitte** öffnet alle Favoriten mit Namen. Der Stern erscheint ab dem ersten Favoriten.
 - Bei vollem Innenring entfernst du zuerst einen Favoriten. Die übrigen bleiben an ihrem Platz.
+
+## Soundeinstellungen
+
+**Rechtsklick auf das Minimap-Symbol** oder **`/ew settings`** öffnet die Einstellungen. Änderungen werden sofort für den Account gespeichert.
+
+- Der Regler steuert alle EmoteWheel-Effekte von 0 bis 100 % in Zehnerschritten. Die übrigen WoW-Sounds bleiben unverändert.
+- Suche nach Soundname oder Emote. Mit dem Mausrad oder den Pfeilen im Fenster blätterst du durch die Liste. Wenn du die Maus über eine Zeile hältst, siehst du die zugehörigen Emotes.
+- Das Häkchen einer Zeile aktiviert diesen Sound für alle zugehörigen Emotes. Der Hauptschalter oben behält die Einzelauswahl beim Stummschalten bei.
+- **Anhören** spielt nur die Hörprobe ab, auch wenn der Effekt deaktiviert ist. Bei 0 % oder stummem WoW-Effektkanal hörst du keine Vorschau.
 
 ## Lokale Sounds
 
@@ -39,6 +48,6 @@ Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Russisch,
 
 ## Development
 
-Run `lua5.1 tests/check.lua` from the project root. The tests simulate WoW UI functions. To rebuild the artwork and catalog, edit `tools/catalog.txt` and run `python tools/art.py` with Pillow and Noto Color Emoji installed. Keep the category order in sync with Locales.lua and tools/preview.py.
+After changing any source OGG in `Media/Sounds`, run `python tools/volume.py` with FFmpeg to rebuild the quieter versions. Run `lua5.1 tests/check.lua` from the project root. The tests simulate WoW UI functions. To rebuild the artwork and catalog, edit `tools/catalog.txt` and run `python tools/art.py` with Pillow and Noto Color Emoji installed. Keep the category order in sync with Locales.lua and tools/preview.py.
 
 [Classic emote identifiers](https://github.com/Gethe/wow-ui-source/blob/classic_era/Interface/AddOns/Blizzard_ChatFrameBase/Classic/ChatEmoteConstants.lua) · [Emote API](https://warcraft.wiki.gg/wiki/EmoteToken) · Code under MIT · Icons rendered from Google Noto Color Emoji, [SIL OFL 1.1](Media/Noto-LICENSE.txt).

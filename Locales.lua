@@ -14,16 +14,16 @@ local titles = {
     zhTW="問候|見面|告別|禮貌|讚揚|娛樂|笑聲|慶祝|玩笑|動物|親密|浪漫|親近|安慰|害羞|情緒|喜悅|驚訝|悲傷|恐懼|不滿|交談|回答|說話|思考|眼神|請求|隊伍|進攻|防禦|指揮|旅行|衝突|威脅|嘲弄|打鬧|憤怒|動作|姿勢|手勢|飲食|健康|疲勞|習慣",
 }
 local labels = {
-    enUS={"Open emote wheel","Back","Close","More","Left click to open • Drag to move","Right click to hide • /ew map to restore"},
-    deDE={"Emote-Rad öffnen","Zurück","Schließen","Weitere","Linksklick öffnet das Rad • Ziehen verschiebt das Symbol","Rechtsklick blendet es aus • /ew map blendet es ein"},
-    frFR={"Ouvrir la roue","Retour","Fermer","Autres","Clic gauche pour ouvrir • Glisser pour déplacer","Clic droit pour masquer • /ew map pour afficher"},
-    esES={"Abrir rueda de gestos","Volver","Cerrar","Más","Clic izquierdo para abrir • Arrastra para mover","Clic derecho para ocultar • /ew map para mostrar"},
-    itIT={"Apri ruota","Indietro","Chiudi","Altro","Clic sinistro per aprire • Trascina per spostare","Clic destro per nascondere • /ew map per mostrare"},
-    ptBR={"Abrir roda de gestos","Voltar","Fechar","Mais","Clique esquerdo para abrir • Arraste para mover","Clique direito para ocultar • /ew map para exibir"},
-    ruRU={"Открыть колесо","Назад","Закрыть","Ещё","ЛКМ открывает • Перетащите для перемещения","ПКМ скрывает • /ew map возвращает"},
-    koKR={"감정표현 휠 열기","뒤로","닫기","기타","왼쪽 클릭으로 열기 • 드래그로 이동","오른쪽 클릭으로 숨기기 • /ew map으로 표시"},
-    zhCN={"打开表情轮盘","返回","关闭","更多","左键打开 • 拖动移动","右键隐藏 • /ew map 显示"},
-    zhTW={"開啟表情輪盤","返回","關閉","更多","左鍵開啟 • 拖曳移動","右鍵隱藏 • /ew map 顯示"},
+    enUS={"Open emote wheel","Back","Close","More","Left click to open • Drag to move","Right click for sound settings"},
+    deDE={"Emote-Rad öffnen","Zurück","Schließen","Weitere","Linksklick öffnet das Rad • Ziehen verschiebt das Symbol","Rechtsklick öffnet die Soundeinstellungen"},
+    frFR={"Ouvrir la roue","Retour","Fermer","Autres","Clic gauche pour ouvrir • Glisser pour déplacer","Clic droit pour les réglages audio"},
+    esES={"Abrir rueda de gestos","Volver","Cerrar","Más","Clic izquierdo para abrir • Arrastra para mover","Clic derecho para ajustar el sonido"},
+    itIT={"Apri ruota","Indietro","Chiudi","Altro","Clic sinistro per aprire • Trascina per spostare","Clic destro per le impostazioni audio"},
+    ptBR={"Abrir roda de gestos","Voltar","Fechar","Mais","Clique esquerdo para abrir • Arraste para mover","Clique direito para configurar o som"},
+    ruRU={"Открыть колесо","Назад","Закрыть","Ещё","ЛКМ открывает • Перетащите для перемещения","ПКМ открывает настройки звука"},
+    koKR={"감정표현 휠 열기","뒤로","닫기","기타","왼쪽 클릭으로 열기 • 드래그로 이동","오른쪽 클릭으로 소리 설정 열기"},
+    zhCN={"打开表情轮盘","返回","关闭","更多","左键打开 • 拖动移动","右键打开音效设置"},
+    zhTW={"開啟表情輪盤","返回","關閉","更多","左鍵開啟 • 拖曳移動","右鍵開啟音效設定"},
 }
 ns.L = labels[locale] or labels.enUS
 BINDING_HEADER_EMOTEWHEEL = "EmoteWheel"
@@ -70,3 +70,34 @@ local dragHints = {
     zhTW="拖曳以移動或交換收藏位置",
 }
 ns.dragHint=dragHints[locale] or dragHints.enUS
+
+local settings = {
+    enUS={"Sound effects","Volume","Find sound or emote","Preview","No matches"},
+    deDE={"Soundeffekte","Lautstärke","Sound oder Emote suchen","Anhören","Keine Treffer"},
+    frFR={"Effets sonores","Volume","Chercher un son ou une émote","Écouter","Aucun résultat"},
+    esES={"Efectos de sonido","Volumen","Buscar sonido o gesto","Escuchar","Sin resultados"},
+    itIT={"Effetti sonori","Volume","Cerca suono o gesto","Ascolta","Nessun risultato"},
+    ptBR={"Efeitos sonoros","Volume","Buscar som ou gesto","Ouvir","Sem resultados"},
+    ruRU={"Звуковые эффекты","Громкость","Найти звук или эмоцию","Слушать","Нет совпадений"},
+    koKR={"효과음","음량","소리 또는 감정표현 검색","미리 듣기","검색 결과 없음"},
+    zhCN={"音效","音量","搜索声音或表情","试听","无匹配项"},
+    zhTW={"音效","音量","搜尋聲音或表情","試聽","找不到結果"},
+}
+ns.settingsText=settings[locale] or settings.enUS
+
+local soundNames = {
+    enUS="Anvil|Bark|Birdsong|Boing|Boop|Breath|Breeze|Chirp|Applause|Fabric|Cough|Crackle|Bell|Droplet|Fart|Gasp|Gloom|Growl|Gulp|High five|Heartbeat|Hiccup|Horn|Magic|Meow|Moo|Backpack|Page turn|Pat|Pop|Punch|Purr|Question|Rumble|Scratch|Sparkle|Shock|Sigh|Slap|Slide whistle|Finger snap|Sneeze|Sniff|Snore|Snort|Squeak|Steel|Footsteps|Swish|Tap|Thud|Tickle",
+    deDE="Amboss|Bellen|Vogelzwitschern|Federn|Stups|Atemzug|Windhauch|Piepsen|Applaus|Stoffrascheln|Husten|Knacken|Glocke|Tropfen|Furz|Schnappen nach Luft|Düstere Stimmung|Knurren|Schlucken|Abklatschen|Herzschlag|Schluckauf|Horn|Magie|Miauen|Muhen|Rucksack|Umblättern|Tätscheln|Plopp|Faustschlag|Schnurren|Frage|Grollen|Kratzen|Funkeln|Schreck|Seufzen|Ohrfeige|Zugpfeife|Fingerschnippen|Niesen|Schniefen|Schnarchen|Schnauben|Quietschen|Stahl|Schritte|Zischen|Klopfen|Aufprall|Kitzeln",
+    frFR="Enclume|Aboiement|Chant d’oiseau|Ressort|Pichenette|Souffle|Brise|Pépiement|Applaudissements|Tissu|Toux|Craquement|Cloche|Goutte|Pet|Sursaut|Mélancolie|Grognement|Gorgée|Tape dans la main|Cœur|Hoquet|Cor|Magie|Miaulement|Meuglement|Sac à dos|Page tournée|Tapotement|Bulle|Coup de poing|Ronronnement|Question|Grondement|Grattement|Scintillement|Choc|Soupir|Gifle|Sifflet|Claquement de doigts|Éternuement|Reniflement|Ronflement|Ébrouement|Couinement|Acier|Pas|Sifflement|Coup léger|Chute|Chatouilles",
+    esES="Yunque|Ladrido|Canto de ave|Resorte|Toque|Aliento|Brisa|Pío|Aplausos|Tela|Tos|Crujido|Campana|Gota|Pedo|Jadeo|Tristeza|Gruñido|Trago|Chocar manos|Latido|Hipo|Cuerno|Magia|Maullido|Mugido|Mochila|Pasar página|Palmadita|Burbuja|Puñetazo|Ronroneo|Pregunta|Retumbo|Rasguño|Destello|Susto|Suspiro|Bofetada|Silbato|Chasquido|Estornudo|Olfateo|Ronquido|Resoplido|Chirrido|Acero|Pasos|Silbido|Golpecito|Impacto|Cosquillas",
+    itIT="Incudine|Abbaio|Canto di uccelli|Molla|Tocco|Respiro|Brezza|Cinguettio|Applausi|Tessuto|Tosse|Scricchiolio|Campana|Goccia|Peto|Sussulto|Malinconia|Ringhio|Sorso|Batti cinque|Battito|Singhiozzo|Corno|Magia|Miagolio|Muggito|Zaino|Volta pagina|Pacca|Bolla|Pugno|Fusa|Domanda|Rombo|Graffio|Scintillio|Spavento|Sospiro|Schiaffo|Fischietto|Schiocco di dita|Starnuto|Annusata|Russare|Sbuffo|Squittio|Acciaio|Passi|Sibilo|Colpetto|Tonfo|Solletico",
+    ptBR="Bigorna|Latido|Canto de pássaro|Mola|Toque|Respiração|Brisa|Pio|Aplausos|Tecido|Tosse|Estalo|Sino|Gota|Pum|Suspiro de susto|Tristeza|Rosnado|Gole|Toca aqui|Batimento|Soluço|Corneta|Magia|Miado|Mugido|Mochila|Virar página|Tapinha|Bolha|Soco|Ronronar|Pergunta|Estrondo|Arranhão|Brilho|Susto|Suspiro|Tapa|Apito|Estalar dedos|Espirro|Farejar|Ronco|Bufar|Guincho|Aço|Passos|Assobio|Batida|Impacto|Cócegas",
+    ruRU="Наковальня|Лай|Пение птиц|Пружина|Тычок|Дыхание|Ветерок|Чириканье|Аплодисменты|Шорох ткани|Кашель|Хруст|Колокольчик|Капля|Пук|Вскрик|Уныние|Рычание|Глоток|Дай пять|Сердцебиение|Икота|Рог|Магия|Мяуканье|Мычание|Рюкзак|Шелест страниц|Похлопывание|Хлопок|Удар кулаком|Мурлыканье|Вопрос|Грохот|Царапанье|Мерцание|Испуг|Вздох|Пощёчина|Свисток|Щелчок пальцами|Чихание|Шмыганье|Храп|Фырканье|Писк|Сталь|Шаги|Свист|Стук|Падение|Щекотка",
+    koKR="모루|짖기|새소리|용수철|콕|숨소리|산들바람|짹짹|박수|옷 소리|기침|바삭거림|종|물방울|방귀|헉|우울|으르렁|꿀꺽|하이파이브|심장 박동|딸꾹질|나팔|마법|야옹|음매|배낭|책장 넘기기|토닥이기|톡|주먹질|가르랑|질문|우르릉|긁기|반짝임|충격|한숨|따귀|호루라기|손가락 튕기기|재채기|훌쩍임|코골이|콧방귀|삐걱|강철|발걸음|휙|두드리기|쿵|간지럼",
+    zhCN="铁砧|狗叫|鸟鸣|弹簧|轻戳|呼吸|微风|啾啾|掌声|衣料声|咳嗽|咔嚓|铃声|水滴|放屁|吸气|忧郁|低吼|吞咽|击掌|心跳|打嗝|号角|魔法|猫叫|牛叫|背包|翻页|轻拍|气泡|拳击|呼噜|疑问|轰鸣|抓挠|闪光|惊吓|叹气|耳光|滑音哨|响指|喷嚏|吸鼻子|打鼾|喷鼻息|吱吱|钢铁|脚步|嗖|敲击|撞击|挠痒",
+    zhTW="鐵砧|狗叫|鳥鳴|彈簧|輕戳|呼吸|微風|啾啾|掌聲|衣料聲|咳嗽|喀嚓|鈴聲|水滴|放屁|吸氣|憂鬱|低吼|吞嚥|擊掌|心跳|打嗝|號角|魔法|貓叫|牛叫|背包|翻頁|輕拍|氣泡|拳擊|呼嚕|疑問|轟鳴|抓撓|閃光|驚嚇|嘆氣|耳光|滑音哨|響指|噴嚏|吸鼻子|打鼾|噴鼻息|吱吱|鋼鐵|腳步|嗖|敲擊|撞擊|搔癢",
+}
+local ids="anvil bark bird boing boop breath breeze chirp clap cloth cough crack ding drop fart gasp gloom growl gulp hands heart hiccup horn magic meow moo pack page pat pop punch purr question rumble scratch shine shock sigh slap slide snap sneeze sniff snore snort squeak steel steps swish tap thud tickle"
+ns.soundNames={}
+local nextName=(soundNames[locale] or soundNames.enUS):gmatch("[^|]+")
+for id in ids:gmatch("%S+") do ns.soundNames[id]=nextName() end

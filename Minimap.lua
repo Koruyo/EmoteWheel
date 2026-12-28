@@ -20,7 +20,7 @@ end
 
 local function click(_,key)
     GameTooltip:Hide()
-    if key=="RightButton" then ns.toggleMap() else EmoteWheel_Toggle() end
+    if key=="RightButton" then ns.toggleSettings() else EmoteWheel_Toggle() end
 end
 
 local function place()

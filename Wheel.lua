@@ -315,10 +315,12 @@ SLASH_EMOTEWHEEL1="/ew"
 SLASH_EMOTEWHEEL2="/emotewheel"
 SlashCmdList.EMOTEWHEEL=function(msg)
     local cmd=msg:lower()
-    if cmd=="map" then
+    if cmd=="settings" then
+        ns.toggleSettings()
+    elseif cmd=="map" then
         ns.toggleMap()
     elseif cmd=="sound" then
-        EmoteWheelDB.muteEffects=not EmoteWheelDB.muteEffects
+        ns.setMuted(not EmoteWheelDB.muteEffects)
         print("EmoteWheel • "..(SOUND_EFFECTS or "SFX").." • "..(EmoteWheelDB.muteEffects and (OFF or "Off") or (ON or "On")))
     else
         EmoteWheel_Toggle()
