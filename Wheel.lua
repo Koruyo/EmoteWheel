@@ -6,7 +6,7 @@ wheel:SetAllPoints(UIParent)
 wheel:SetFrameStrata("FULLSCREEN_DIALOG")
 wheel:EnableMouse(true)
 local radius, margin = 220, 80
-local closeDistance = radius + margin
+local closeDistance
 local closeArmed = false
 
 local disk = CreateFrame("Frame", nil, wheel)
@@ -287,6 +287,10 @@ wheel:SetScript("OnMouseDown",function(_,button)
     end
 end)
 
+function ns.wheelSize()
+    return EmoteWheelDB.wheelSize or 100
+end
+
 function EmoteWheel_Toggle()
     if wheel:IsShown() then return end
     if not root then
@@ -298,8 +302,11 @@ function EmoteWheel_Toggle()
     history={}
     local x,y=cursor()
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
-    disk:SetScale(math.min(1,w/448,h/448))
+    local diameter=radius*2+8
+    disk:SetScale(math.min(ns.wheelSize()/100,w/diameter,h/diameter))
     local scale=disk:GetScale()
+    -- Pointer coordinates are in disk units. Keep the exit margin in UI units.
+    closeDistance=radius+margin/scale
     local function clamp(pos,max)
         return math.max(radius,math.min(pos/scale,max/scale-radius))
     end

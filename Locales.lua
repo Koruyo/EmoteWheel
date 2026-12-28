@@ -122,3 +122,10 @@ local keyText = {
     zhTW={"綁定","點擊綁定 • 右鍵清除","請按鍵 • Esc 取消","已綁定至 %s","戰鬥中無法使用","按鍵無法使用"},
 }
 ns.keyText=keyText[locale] or keyText.enUS
+
+local wheelSize={
+    enUS="Wheel size", deDE="Radgröße", frFR="Taille de la roue", esES="Tamaño de rueda",
+    itIT="Dimensione ruota", ptBR="Tamanho da roda", ruRU="Размер колеса",
+    koKR="휠 크기", zhCN="轮盘大小", zhTW="輪盤大小",
+}
+ns.wheelSizeLabel=wheelSize[locale] or wheelSize.enUS

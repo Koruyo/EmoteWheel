@@ -14,7 +14,11 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 **Schließen** kannst du das Rad mit einem Rechtsklick außerhalb oder indem du die Maus mehr als 80 UI-Pixel über den Rand hinausbewegst. Beim Verschieben eines Favoriten ist das automatische Schließen pausiert.
 
-Das Minimap-Symbol lässt sich ziehen. Rechtsklick öffnet die Soundeinstellungen. `/ew map` blendet das Symbol aus oder wieder ein. Die Position wird accountweit gespeichert. LibDataBroker und LibDBIcon sind optional.
+Das Minimap-Symbol lässt sich ziehen. Rechtsklick öffnet die Einstellungen. `/ew map` blendet das Symbol aus oder wieder ein. Die Position wird accountweit gespeichert. LibDataBroker und LibDBIcon sind optional.
+
+## Radgröße
+
+Unter **Einstellungen → Radgröße** lässt sich das gesamte Rad von 60 bis 160 % in 5-Prozent-Schritten skalieren. 100 % entspricht der ursprünglichen Größe. Der Wert gilt accountweit ab dem nächsten Öffnen. Bei wenig Platz begrenzt das Addon die Größe automatisch, damit das Rad vollständig sichtbar bleibt.
 
 ## Tastaturbelegung
 

@@ -136,7 +136,7 @@ local wheel=EmoteWheelFrame
 local function point(i,n,r)
     r=r or 136
     local a=2*math.pi*(i-1)/n
-    x,y=disk.x+r*math.sin(a),disk.y+r*math.cos(a)
+    x,y=(disk.x+r*math.sin(a))*disk.scale,(disk.y+r*math.cos(a))*disk.scale
 end
 local function click(i,n,r)
     point(i,n,r)
@@ -450,3 +450,39 @@ SetBinding("F5","EMOTEWHEEL_TOGGLE")
 EmoteWheelSettings:OnEvent("UPDATE_BINDINGS")
 assert(secondary.text=="F5")
 print("OK: hotkeys, modifiers, mouse, save, conflict, rollback, cancel, combat, external changes")
+
+assert(ns.wheelSize()==100)
+C_ChatInfo=nil
+for level=60,160,5 do
+    EmoteWheelSize:OnValueChanged(level)
+    assert(ns.wheelSize()==level and ns.volume()==70)
+    x,y,performed=0,720,nil
+    EmoteWheel_Toggle()
+    local scale=level/100
+    assert(math.abs(disk.scale-scale)<.0001)
+    assert(disk.x==220 and math.abs((disk.y+220)*scale-720)<.001)
+    wheel:OnUpdate()
+    assert(wheel:IsShown())
+    click(2,8)
+    click(1,4)
+    shift=true
+    click(1,8)
+    shift=false
+    click(1,1,0)
+    click(1,1,0)
+    click(1,8,52)
+    assert(performed=="LAUGH")
+    shift=true
+    click(1,8,52)
+    shift=false
+    point(3,8,220+79/scale)
+    wheel:OnUpdate()
+    assert(wheel:IsShown())
+    point(3,8,220+81/scale)
+    wheel:OnUpdate()
+    assert(not wheel:IsShown())
+end
+UIParent.GetHeight=function() return 500 end
+EmoteWheel_Toggle()
+assert(disk.scale*440<=500 and ns.wheelSize()==160)
+print("OK: 21 wheel sizes, scaled favorites, 80px exit margin and small-screen cap")
