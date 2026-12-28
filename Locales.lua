@@ -129,3 +129,37 @@ local wheelSize={
     koKR="휠 크기", zhCN="轮盘大小", zhTW="輪盤大小",
 }
 ns.wheelSizeLabel=wheelSize[locale] or wheelSize.enUS
+
+local transparency={
+    enUS="Transparency", deDE="Transparenz", frFR="Transparence", esES="Transparencia",
+    itIT="Trasparenza", ptBR="Transparência", ruRU="Прозрачность", koKR="투명도",
+    zhCN="透明度", zhTW="透明度",
+}
+local nativeHint={
+    enUS="WoW sound • Nearby players can hear it",
+    deDE="WoW-Ton • Spieler in der Nähe können ihn hören",
+    frFR="Son de WoW • Audible par les joueurs proches",
+    esES="Sonido de WoW • Los jugadores cercanos pueden oírlo",
+    itIT="Suono di WoW • I giocatori vicini possono sentirlo",
+    ptBR="Som do WoW • Jogadores próximos podem ouvir",
+    ruRU="Звук WoW • Игроки поблизости могут его слышать",
+    koKR="WoW 소리 • 근처 플레이어도 들을 수 있습니다",
+    zhCN="游戏原声 • 附近的玩家也能听到",
+    zhTW="遊戲原聲 • 附近的玩家也能聽到",
+}
+ns.transparencyLabel=transparency[locale] or transparency.enUS
+ns.nativeHint=nativeHint[locale] or nativeHint.enUS
+
+local listText={
+    enUS={"List","Wheel","Search emotes","All categories","All groups","WoW sound","Reset"},
+    deDE={"Liste","Rad","Emotes suchen","Alle Kategorien","Alle Untergruppen","WoW-Ton","Zurücksetzen"},
+    frFR={"Liste","Roue","Chercher une émote","Catégories","Sous-groupes","Son WoW","Réinitialiser"},
+    esES={"Lista","Rueda","Buscar gestos","Categorías","Subgrupos","Sonido WoW","Restablecer"},
+    itIT={"Lista","Ruota","Cerca gesti","Categorie","Sottogruppi","Suono WoW","Ripristina"},
+    ptBR={"Lista","Roda","Buscar gestos","Categorias","Subgrupos","Som do WoW","Redefinir"},
+    ruRU={"Список","Колесо","Поиск эмоций","Все категории","Все группы","Звук WoW","Сброс"},
+    koKR={"목록","휠","감정표현 검색","모든 분류","모든 그룹","WoW 소리","초기화"},
+    zhCN={"列表","轮盘","搜索表情","所有分类","所有分组","游戏原声","重置"},
+    zhTW={"清單","輪盤","搜尋表情","所有分類","所有群組","遊戲原聲","重設"},
+}
+ns.listText=listText[locale] or listText.enUS

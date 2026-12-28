@@ -16,7 +16,17 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 Das Minimap-Symbol lässt sich ziehen. Rechtsklick öffnet die Einstellungen. `/ew map` blendet das Symbol aus oder wieder ein. Die Position wird accountweit gespeichert. LibDataBroker und LibDBIcon sind optional.
 
-## Radgröße
+## Listenansicht
+
+Das **Listensymbol unten im Hauptrad** oder `/ew list` öffnet die Übersicht. Das **Radsymbol links oben** bringt dich zurück. Mit Mausrad oder Pfeilen blätterst du durch die Treffer.
+
+- Suche nach Namen, Emote-Kennung, lokalisiertem Befehl oder Kategorie. Die Suche lässt sich mit Kategorie, Untergruppe, Favoriten und **WoW-Ton** kombinieren.
+- Klicke auf eine Zeile, um das Emote auszuführen. Ein Klick auf den Stern fügt es den Favoriten im Rad hinzu oder entfernt es. **Zurücksetzen** löscht die Filter.
+- Ein **türkisfarbener Lautsprecher** kennzeichnet in beiden Ansichten bekannte WoW-Töne, die andere Spieler in der Nähe hören können. Die Markierung beruht auf den Spieldaten, dem Volk und bekannten vertonten Animationen. Sie garantiert keine Wiedergabe. Die zusätzlichen Sounds von EmoteWheel hörst nur du.
+
+## Radgröße und Transparenz
+
+**Transparenz** reicht von 0 % (deckend) bis 90 % (fast durchsichtig) in 5-Prozent-Schritten. Sie gilt für das gesamte Rad einschließlich Symbolen, Text und Favoriten. Beide Regler haben eine Live-Vorschau und speichern ihre Werte accountweit.
 
 Unter **Einstellungen → Radgröße** lässt sich das gesamte Rad von 60 bis 160 % in 5-Prozent-Schritten skalieren. 100 % entspricht der ursprünglichen Größe. Sobald die Maus über dem Regler liegt, erscheint neben den Einstellungen eine Vorschau mit deinen Favoriten. Sie folgt dem Regler in Echtzeit und verschwindet, wenn du den Regler nach dem Ziehen verlässt. Die Größe wird accountweit gespeichert. Bei wenig Platz begrenzt das Addon die Größe automatisch, damit das Rad vollständig sichtbar bleibt.
 

@@ -56,7 +56,7 @@ end
 local function createPanel()
     local frame=CreateFrame("Frame","EmoteWheelSettings",UIParent,"BackdropTemplate")
     frame:Hide()
-    frame:SetSize(554,568)
+    frame:SetSize(554,600)
     frame:SetPoint("CENTER",UIParent,"CENTER",ns.settingsOffset(554,maxSize),0)
     frame:SetFrameStrata("DIALOG")
     frame:SetClampedToScreen(true)
@@ -76,31 +76,35 @@ local function createPanel()
     local master=check(frame,192,12,function(on) ns.setMuted(not on) end)
     label(frame,L[1],224,20)
     local hovering,dragging=false,false
-    local size=percentSlider(frame,"EmoteWheelSize",ns.wheelSizeLabel,149,60,maxSize,5,ns.wheelSize(),function(value)
-        EmoteWheelDB.wheelSize=value
-        if hovering or dragging then ns.showWheelPreview(frame) end
-    end)
-    size:SetScript("OnEnter",function()
-        hovering=true
-        ns.showWheelPreview(frame)
-    end)
-    size:SetScript("OnLeave",function()
-        hovering=false
-        if not dragging then ns.hideWheelPreview() end
-    end)
-    size:SetScript("OnMouseDown",function(_,key)
-        if key=="LeftButton" then
-            dragging=true
+    local function wheelSlider(name,title,y,min,max,initial,field)
+        local slider=percentSlider(frame,name,title,y,min,max,5,initial,function(value)
+            EmoteWheelDB[field]=value
+            if hovering or dragging then ns.showWheelPreview(frame) end
+        end)
+        slider:SetScript("OnEnter",function()
+            hovering=true
             ns.showWheelPreview(frame)
-        end
-    end)
-    size:SetScript("OnMouseUp",function(_,key)
-        if key=="LeftButton" then
-            dragging=false
-            if not hovering then ns.hideWheelPreview() end
-        end
-    end)
-    percentSlider(frame,"EmoteWheelVolume",L[2],181,0,100,10,ns.volume(),function(level)
+        end)
+        slider:SetScript("OnLeave",function()
+            hovering=false
+            if not dragging then ns.hideWheelPreview() end
+        end)
+        slider:SetScript("OnMouseDown",function(_,key)
+            if key=="LeftButton" then
+                dragging=true
+                ns.showWheelPreview(frame)
+            end
+        end)
+        slider:SetScript("OnMouseUp",function(_,key)
+            if key=="LeftButton" then
+                dragging=false
+                if not hovering then ns.hideWheelPreview() end
+            end
+        end)
+    end
+    wheelSlider("EmoteWheelSize",ns.wheelSizeLabel,149,60,maxSize,ns.wheelSize(),"wheelSize")
+    wheelSlider("EmoteWheelTransparency",ns.transparencyLabel,181,0,90,ns.transparency(),"transparency")
+    percentSlider(frame,"EmoteWheelVolume",L[2],213,0,100,10,ns.volume(),function(level)
         if level==ns.volume() then return end
         ns.stopEffect()
         EmoteWheelDB.volume=level
@@ -108,7 +112,7 @@ local function createPanel()
     end)
     local search=CreateFrame("EditBox","EmoteWheelSoundSearch",frame,"InputBoxTemplate")
     search:SetSize(496,28)
-    search:SetPoint("TOPLEFT",30,-209)
+    search:SetPoint("TOPLEFT",30,-241)
     search:SetAutoFocus(false)
     local hint=label(search,L[3],2,8,"GameFontDisable")
     search:SetScript("OnEscapePressed",function(self) self:SetText("") self:ClearFocus() end)
@@ -121,13 +125,13 @@ local function createPanel()
     local status=label(frame,"",0,0,"GameFontNormal")
     status:ClearAllPoints()
     status:SetPoint("BOTTOM",0,23)
-    local empty=label(frame,L[5],26,267)
+    local empty=label(frame,L[5],26,299)
     local function turn(delta)
         page=math.max(1,math.min(pages,page+delta))
         ns.refreshSettings()
     end
-    local prev=button(frame,"<",18,525,58,function() turn(-1) end)
-    local nextPage=button(frame,">",478,525,58,function() turn(1) end)
+    local prev=button(frame,"<",18,557,58,function() turn(-1) end)
+    local nextPage=button(frame,">",478,557,58,function() turn(1) end)
     frame:EnableMouseWheel(true)
     frame:SetScript("OnMouseWheel",function(_,delta) turn(delta>0 and -1 or 1) end)
 
@@ -135,7 +139,7 @@ local function createPanel()
         local row=CreateFrame("Frame",nil,frame)
         rows[i]=row
         row:SetSize(518,43)
-        row:SetPoint("TOPLEFT",18,-244-(i-1)*46)
+        row:SetPoint("TOPLEFT",18,-276-(i-1)*46)
         local bg=row:CreateTexture(nil,"BACKGROUND")
         bg:SetAllPoints()
         bg:SetColorTexture(.12,.21,.3,i%2==1 and .57 or .28)
@@ -218,6 +222,7 @@ function ns.toggleSettings()
     if not panel then panel=createPanel() end
     if panel:IsShown() then panel:Hide() return end
     EmoteWheelFrame:Hide()
+    if EmoteWheelList then EmoteWheelList:Hide() end
     ns.refreshSettings()
     panel:Show()
 end

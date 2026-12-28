@@ -26,7 +26,7 @@ center:SetPoint("CENTER",0,-20)
 local slots, history = {}, {}
 local root, current, hover
 local pins, favorites, togglePin, movePin
-local shortcuts, targets = {}, {}
+local shortcuts, targets, speakers = {}, {}, {}
 local drag
 local ghost=texture("OVERLAY","Emotes",34)
 ghost:SetAlpha(.85)
@@ -45,11 +45,13 @@ for i=1,8 do
     local label = disk:CreateFontString(nil,"OVERLAY","GameFontHighlight")
     label:SetWidth(102)
     label:SetMaxLines(2)
-    slots[i] = {bg=texture("BORDER",nil,440), icon=texture("ARTWORK","Emotes",47), label=label, badge=star(19)}
+    slots[i] = {bg=texture("BORDER",nil,440), icon=texture("ARTWORK","Emotes",47), label=label, badge=star(19), voice=texture("OVERLAY","Speaker",21)}
     local a=(i-1)*math.pi/4
     local t=texture("ARTWORK","Emotes",32)
     t:SetPoint("CENTER",52*math.sin(a),52*math.cos(a))
     shortcuts[i]=t
+    speakers[i]=texture("OVERLAY","Speaker",14)
+    speakers[i]:SetPoint("CENTER",t,"CENTER",-10,10)
     local target=texture("BORDER","Wheel",36)
     target:SetPoint("CENTER",t,"CENTER")
     target:Hide()
@@ -95,6 +97,7 @@ local function hint(index)
     local x=disk:GetCenter()
     GameTooltip:SetOwner(disk,x*disk:GetScale()>UIParent:GetWidth()/2 and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
     GameTooltip:AddLine(title,1,.82,.36)
+    if item and ns.hasVoice(item.token) then GameTooltip:AddLine(ns.nativeHint,.4,1,.87,true) end
     if index>8 then GameTooltip:AddLine(ns.dragHint,.45,1,.9,true) end
     GameTooltip:AddLine(info,1,1,1,true)
     GameTooltip:Show()
@@ -125,14 +128,37 @@ local function selectSlot(index)
     center:SetTextColor(1,index==0 and 1 or .82,index==0 and 1 or .36)
 end
 
+function ns.viewButton(parent,name,icon,title,action)
+    local button=CreateFrame("Button",name,parent)
+    button:SetSize(30,30)
+    button:SetNormalTexture(media..icon..".png")
+    button:SetHighlightTexture(media..icon..".png","ADD")
+    button:SetScript("OnEnter",function(self)
+        GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+        GameTooltip:AddLine(title,1,.85,.45)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    button:SetScript("OnClick",function()
+        GameTooltip:Hide()
+        action()
+    end)
+    return button
+end
+
+local listButton=ns.viewButton(disk,"EmoteWheelListButton","List",ns.listText[1],function() ns.toggleList() end)
+listButton:SetPoint("CENTER",0,-192)
+
 local function showPage(page)
     current=page
     local home=page==root
+    listButton:SetShown(home and disk:GetParent()==wheel)
     hub:SetShown(home and #favorites>0)
     center:SetShown(not home)
     logo:SetShown(not home or #favorites==0)
     for i,t in ipairs(shortcuts) do
         t:SetShown(home and pins[i]~=nil)
+        speakers[i]:SetShown(home and pins[i]~=nil and ns.hasVoice(pins[i].token))
         if pins[i] then glyph(t,pins[i].icon) end
     end
     logo:SetPoint("CENTER",0,home and 0 or 10)
@@ -142,6 +168,7 @@ local function showPage(page)
         s.bg:SetShown(item~=nil)
         s.icon:SetShown(item~=nil)
         s.label:SetShown(item~=nil)
+        s.voice:SetShown(item~=nil and ns.hasVoice(item.token))
         s.badge:SetShown(item~=nil and item.pin~=nil and page~=favorites)
         if item then
             local angle = (i-1)*2*math.pi/#page
@@ -149,6 +176,7 @@ local function showPage(page)
             s.bg:SetTexture(media.."Sector"..math.max(2,#page)..".png")
             s.bg:SetRotation(-angle)
             glyph(s.icon,item.icon)
+            s.voice:SetPoint("CENTER",x-21,y+26)
             s.badge:SetPoint("CENTER",x+21,y+26)
             s.icon:ClearAllPoints()
             s.icon:SetPoint("CENTER",x,y+10)
@@ -190,7 +218,7 @@ local function hit(x,y)
     return math.floor(angle*#current/(2*math.pi)+.5)%#current+1
 end
 
-local function perform(item)
+function ns.perform(item)
     local send=C_ChatInfo and C_ChatInfo.PerformEmote or DoEmote
     local restricted=send(item.token)
     if not restricted then ns.playEffect(item.token) end
@@ -249,7 +277,7 @@ wheel:SetScript("OnMouseUp",function(_,button)
         movePin(from,to)
         showPage(root)
     elseif not active and from==to then
-        perform(pins[from])
+        ns.perform(pins[from])
     end
 end)
 
@@ -267,10 +295,7 @@ wheel:SetScript("OnMouseDown",function(_,button)
     elseif button=="LeftButton" and index>0 then
         local item=entry(index)
         if item.token and IsShiftKeyDown() then
-            if not togglePin(item) then
-                UIErrorsFrame:AddMessage(ns.favText[4],1,.45,.2)
-                return
-            end
+            if not ns.toggleFavorite(item) then return end
             if current==favorites and #favorites==0 then
                 showPage(table.remove(history))
             else
@@ -282,7 +307,7 @@ wheel:SetScript("OnMouseDown",function(_,button)
             history[#history+1]=current
             showPage(item.children)
         else
-            perform(item)
+            ns.perform(item)
         end
     end
 end)
@@ -291,13 +316,28 @@ function ns.wheelSize()
     return EmoteWheelDB.wheelSize or 100
 end
 
-local function prepareWheel()
+function ns.transparency()
+    return EmoteWheelDB.transparency or 0
+end
+
+function ns.emoteRoot()
     if not root then
         root=ns.build()
         ns.initSounds()
         EmoteWheelDB.favorites=EmoteWheelDB.favorites or {}
         pins,favorites,togglePin,movePin=ns.favorites(root,EmoteWheelDB.favorites)
     end
+    return root
+end
+
+function ns.toggleFavorite(item)
+    if togglePin(item) then return true end
+    UIErrorsFrame:AddMessage(ns.favText[4],1,.45,.2)
+    return false
+end
+
+local function prepareWheel()
+    ns.emoteRoot()
     history={}
     showPage(root)
 end
@@ -305,6 +345,12 @@ end
 local function wheelScale(percent)
     local diameter=radius*2+8
     return math.min(percent/100,UIParent:GetWidth()/diameter,UIParent:GetHeight()/diameter)
+end
+
+local function applyAppearance()
+    disk:SetAlpha(1-ns.transparency()/100)
+    disk:SetScale(wheelScale(ns.wheelSize()))
+    return disk:GetScale()
 end
 
 local preview
@@ -340,14 +386,13 @@ function ns.showWheelPreview(panel)
         disk:SetParent(preview)
         prepareWheel()
     end
-    local scale=wheelScale(ns.wheelSize())
+    local scale=applyAppearance()
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
     local r=radius*scale
     local side=px<=w/2 and 1 or -1
     local cx=px+side*(panel:GetWidth()/2+gap+r)
     cx=math.max(r,math.min(w-r,cx))
     local cy=math.max(r,math.min(h-r,py))
-    disk:SetScale(scale)
     disk:ClearAllPoints()
     disk:SetPoint("CENTER",UIParent,"BOTTOMLEFT",cx/scale,cy/scale)
     preview:Show()
@@ -356,11 +401,11 @@ end
 function EmoteWheel_Toggle()
     if wheel:IsShown() then return end
     ns.hideWheelPreview()
+    if EmoteWheelList then EmoteWheelList:Hide() end
     prepareWheel()
     local x,y=cursor()
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
-    disk:SetScale(wheelScale(ns.wheelSize()))
-    local scale=disk:GetScale()
+    local scale=applyAppearance()
     -- Pointer coordinates are in disk units. Keep the exit margin in UI units.
     closeDistance=radius+margin/scale
     local function clamp(pos,max)
@@ -377,7 +422,9 @@ SLASH_EMOTEWHEEL1="/ew"
 SLASH_EMOTEWHEEL2="/emotewheel"
 SlashCmdList.EMOTEWHEEL=function(msg)
     local cmd=msg:lower()
-    if cmd=="settings" then
+    if cmd=="list" then
+        ns.toggleList()
+    elseif cmd=="settings" then
         ns.toggleSettings()
     elseif cmd=="map" then
         ns.toggleMap()

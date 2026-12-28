@@ -49,7 +49,7 @@ local methods={
     SetText=function(self,text) self.text=text end,
     GetText=function(self) return rawget(self,"text") or "" end,
     SetChecked=function(self,on) self.checked=on end,
-    GetChecked=function(self) return self.checked end,
+    GetChecked=function(self) return rawget(self,"checked") end,
     SetShown=function(self,on) self.visible=on end,
     GetThumbTexture=function(self) return self end,
     Show=function(self) self.visible=true if rawget(self,"OnShow") then self:OnShow() end end,
@@ -57,6 +57,9 @@ local methods={
     IsShown=function(self) return self.visible end,
     SetScript=function(self,k,f) self[k]=f end,
     GetEffectiveScale=function() return 1 end,
+    GetParent=function(self) return self.parent end,
+    GetFrameLevel=function() return 1 end,
+    SetAlpha=function(self,value) self.alpha=value end,
     SetParent=function(self,parent) self.parent=parent end,
     SetScale=function(self,s) self.scale=s end,
     GetScale=function(self) return self.scale end,
@@ -66,7 +69,7 @@ local methods={
 }
 local frames={}
 function CreateFrame(kind,name,parent)
-    local f=setmetatable({},{__index=function(_,k) return methods[k] or noop end})
+    local f=setmetatable({},{__index=function(_,k) if k=="item" then return nil end return methods[k] or noop end})
     f.kind,f.parent=kind,parent
     frames[#frames+1]=f
     if name then _G[name]=f end
@@ -129,6 +132,7 @@ function SaveBindings(set) assert(set==2) saves=saves+1 end
 load("Hotkeys")
 load("Settings")
 load("Wheel")
+load("List")
 load("Minimap")
 loader:OnEvent()
 SlashCmdList.EMOTEWHEEL("map")
@@ -532,3 +536,89 @@ click(1,4)
 click(1,8)
 assert(performed=="LAUGH")
 print("OK: live preview, both sides, drag outside, panel close, screen cap, hotkey and selection")
+
+wheel:Hide()
+UIParent.GetHeight=function() return 720 end
+panel:Show()
+local opacity=EmoteWheelTransparency
+assert(ns.transparency()==0 and disk.alpha==1)
+opacity:OnEnter()
+assert(preview:IsShown() and not EmoteWheelListButton:IsShown())
+opacity:OnMouseDown("LeftButton")
+opacity:OnLeave()
+for t=0,90,5 do
+    opacity:OnValueChanged(t)
+    assert(preview:IsShown() and math.abs(disk.alpha-(1-t/100))<.001)
+    assert(ns.volume()==70 and ns.wheelSize()==160)
+end
+opacity:OnMouseUp("LeftButton")
+panel:Hide()
+EmoteWheel_Toggle()
+assert(math.abs(disk.alpha-.1)<.001 and EmoteWheelListButton:IsShown())
+print("OK: transparency preview, limits and matching wheel alpha")
+
+assert(ns.hasVoice("MOO") and ns.hasVoice("WHOA"))
+assert(ns.hasVoice("LAUGH") and ns.hasVoice("HELLO"))
+assert(not ns.hasVoice("BARK") and not ns.hasVoice("MOUNTSPECIAL"))
+EMOTE61_TOKEN,EMOTE61_CMD1,EMOTE61_CMD2="LAUGH","/lachen","/lol"
+EmoteWheelListButton:OnClick()
+local list=EmoteWheelList
+assert(list:IsShown() and not wheel:IsShown())
+local function listRow()
+    for _,f in ipairs(frames) do
+        if f.parent==list and rawget(f,"item") and f:IsShown() then return f end
+    end
+end
+local function findEmote(text)
+    EmoteWheelListSearch:SetText(text)
+    EmoteWheelListSearch:OnTextChanged()
+    return listRow()
+end
+local first=listRow().item
+list:OnMouseWheel(-1)
+assert(listRow().item~=first)
+local bark=findEmote("/bark")
+assert(bark.item.token=="BARK" and not bark.voice:IsShown())
+EmoteWheelListVoiced:SetChecked(true)
+EmoteWheelListVoiced:OnClick()
+assert(not listRow())
+assert(findEmote("/lol").item.token=="LAUGH")
+local laugh=findEmote("lachen")
+assert(laugh and laugh.voice:IsShown())
+laugh=findEmote("/laugh")
+assert(laugh.item.token=="LAUGH")
+performed=nil
+laugh:OnClick()
+assert(performed=="LAUGH" and list:IsShown())
+laugh.pin:OnClick()
+assert(EmoteWheelDB.favorites[1]=="LAUGH")
+EmoteWheelListPinned:SetChecked(true)
+EmoteWheelListPinned:OnClick()
+assert(findEmote("").item.token=="LAUGH")
+EmoteWheelRadialButton:OnClick()
+assert(wheel:IsShown() and not list:IsShown())
+performed=nil
+click(1,8,52)
+assert(performed=="LAUGH")
+SlashCmdList.EMOTEWHEEL("list")
+listRow().pin:OnClick()
+assert(not listRow() and not EmoteWheelDB.favorites[1])
+local function byText(prefix)
+    for _,f in ipairs(frames) do
+        if f.parent==list and rawget(f,"text") and f.text:sub(1,#prefix)==prefix then return f end
+    end
+end
+byText("Zurücksetzen"):OnClick()
+byText("Alle Kategorien"):OnClick()
+local dropdown
+for _,f in ipairs(frames) do
+    if f.parent==list and rawget(f,"options") then dropdown=f end
+end
+dropdown.options[3]:OnClick()
+assert(listRow().path.text:find("Spaß"))
+byText("Alle Untergruppen"):OnClick()
+dropdown.options[2]:OnClick()
+assert(listRow().path.text=="Spaß  /  Lachen")
+assert(not findEmote("bark"))
+assert(findEmote("laugh").item.token=="LAUGH")
+print("OK: switching views, search, categories, groups, voices and shared favorites")

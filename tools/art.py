@@ -70,3 +70,28 @@ for n in range(2,9):
     for inner,outer,gap,color in [(178,461,4,'#98e2ef'),(181,458,7,'#528fba'),(207,456,8,'#4585ad'),(448,456,9,'#b3fffd')]:
         d.polygon(arc(inner,gap)+arc(outer,gap)[::-1],fill=color)
     im.resize((512,512),Image.Resampling.LANCZOS).save(f'Media/Sector{n}.png')
+
+# High-contrast speaker badge, separate from the gold favorite star.
+speaker=Image.new('RGBA',(256,256))
+d=ImageDraw.Draw(speaker)
+d.ellipse((2,2,253,253),fill='#0a1930',outline='#66ffde',width=13)
+d.polygon([(43,99),(70,99),(120,60),(120,196),(70,157),(43,157)],fill='white')
+for r in (64,102):
+    d.arc((108-r,128-r,108+r,128+r),-41,41,fill='#66ffde',width=19)
+speaker.resize((64,64),Image.Resampling.LANCZOS).save('Media/Speaker.png')
+
+# Paired controls for switching between the two views.
+for name in ('List','Radial'):
+    im=Image.new('RGBA',(256,256))
+    d=ImageDraw.Draw(im)
+    d.ellipse((4,4,251,251),fill='#0c192c',outline='#edbd70',width=11)
+    if name=='List':
+        for y in (80,128,176):
+            d.ellipse((50,y-11,72,y+11),fill='#5aefda')
+            d.rounded_rectangle((90,y-9,202,y+9),radius=8,fill='#ffefc6')
+    else:
+        for i in range(8):
+            d.pieslice((41,41,215,215),i*45-19,i*45+19,fill='#5aefda' if i==6 else '#ffefc6')
+        d.ellipse((88,88,168,168),fill='#0c192c')
+        d.ellipse((106,106,150,150),fill='#5aefda')
+    im.resize((64,64),Image.Resampling.LANCZOS).save('Media/'+name+'.png')

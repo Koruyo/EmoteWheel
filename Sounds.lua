@@ -10,8 +10,19 @@ end
 
 -- WoW Forever 1.60.1.71619, EmotesTextSound and EmotesText.
 -- Also leave shared voiced animations (laugh, chicken, cry, roar) to WoW.
-assign(false, "SIGH BORED WHISTLE YAWN HELPME INCOMING CHARGE FLEE ATTACKMYTARGET OOM FOLLOW WAIT HEALME CHEER OPENFIRE RASP HELLO BYE NOD NO THANK WELCOME CONGRATULATE FLIRT JOKE TRAIN CHICKEN CRY KISS LAUGH")
-assign(false, "CACKLE CHUCKLE GIGGLE GLOAT GUFFAW ROFL TAUNT MOURN VIOLIN ROAR GROWL FAIL MOUNTSPECIAL")
+local native={}
+local function markVoiced(token)
+    native[token]=true
+    effects[token]=false
+end
+local voiced="SIGH BORED WHISTLE YAWN HELPME INCOMING CHARGE FLEE ATTACKMYTARGET OOM FOLLOW WAIT HEALME CHEER OPENFIRE RASP HELLO BYE NOD NO THANK WELCOME CONGRATULATE FLIRT JOKE TRAIN CHICKEN CRY KISS LAUGH"
+local animations="CACKLE CHUCKLE GIGGLE GLOAT GUFFAW ROFL TAUNT MOURN VIOLIN ROAR FAIL"
+for token in (voiced.." "..animations):gmatch("%S+") do markVoiced(token) end
+-- No local effect does not by itself imply an audible WoW sound.
+assign(false,"GROWL MOUNTSPECIAL")
+function ns.hasVoice(token)
+    return native[token]==true
+end
 local specialVoices = {}
 for token in ("WHOA THREATEN APOLOGIZE APPLAUD BEG YW OOPS"):gmatch("%S+") do
     specialVoices[token]=true
@@ -73,11 +84,11 @@ assign("scratch", "SCRATCH")
 
 function ns.initSounds()
     -- Respect additional voiced commands registered by the running client.
-    for _,token in ipairs(TextEmoteSpeechList or {}) do effects[token]=false end
+    for _,token in ipairs(TextEmoteSpeechList or {}) do markVoiced(token) end
     local _,_,race=UnitRace("player")
-    if race==6 then effects.MOO=false end
+    if race==6 then markVoiced("MOO") end
     if race==95 or race==96 then
-        for token in pairs(specialVoices) do effects[token]=false end
+        for token in pairs(specialVoices) do markVoiced(token) end
     end
 end
 
