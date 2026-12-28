@@ -7,7 +7,7 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 ## Installation
 
 1. [EmoteWheel herunterladen](https://github.com/Koruyo/EmoteWheel/releases/latest). Die ZIP aus den Release-Dateien entpacken und den Ordner `EmoteWheel` nach `_forever_/Interface/AddOns/` kopieren.
-2. WoW neu starten. Unter **Optionen → Tastaturbelegung → AddOns → EmoteWheel** eine freie Taste wählen.
+2. WoW neu starten. Unter **Optionen → Tastaturbelegung → AddOns → EmoteWheel** bei **Emote-Rad öffnen** auf ein freies Feld klicken, die gewünschte Taste drücken und die Änderung übernehmen. Für **Soundeinstellungen** kannst du eine zweite Taste wählen.
 3. Taste einmal drücken, das Minimap-Symbol anklicken oder `/ew` eingeben. Das Rad öffnet sich am Mauszeiger und bleibt am Bildschirmrand sichtbar.
 
 **Linksklick** führt ein Emote aus. Das Rad bleibt auf derselben Seite offen, auch bei Favoriten. Im Untermenü führt ein **Rechtsklick im Rad** oder ein Klick auf die Mitte eine Ebene zurück.

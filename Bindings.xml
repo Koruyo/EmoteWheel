@@ -2,4 +2,7 @@
     <Binding name="EMOTEWHEEL_TOGGLE" header="EMOTEWHEEL" category="ADDONS">
         EmoteWheel_Toggle()
     </Binding>
+    <Binding name="EMOTEWHEEL_SETTINGS" category="ADDONS">
+        EmoteWheel_ToggleSettings()
+    </Binding>
 </Bindings>

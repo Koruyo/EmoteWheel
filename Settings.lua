@@ -183,3 +183,8 @@ function ns.toggleSettings()
     ns.refreshSettings()
     panel:Show()
 end
+
+-- Bindings.xml runs outside the private addon namespace.
+function EmoteWheel_ToggleSettings()
+    ns.toggleSettings()
+end

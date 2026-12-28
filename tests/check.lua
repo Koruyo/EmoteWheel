@@ -359,3 +359,18 @@ assert(not EmoteWheelSettings:IsShown())
 SlashCmdList.EMOTEWHEEL("settings")
 assert(EmoteWheelSettings:IsShown() and ns.volume()==70)
 print("OK: settings, minimap, search, mute, preview, paging, all 520 audio files")
+
+local bindings=assert(io.open("Bindings.xml"))
+local actions={}
+for name,body in bindings:read("*a"):gmatch('<Binding name="([^"]+)"[^>]*>(.-)</Binding>') do
+    assert(_G["BINDING_NAME_"..name])
+    actions[name]=assert(loadstring(body))
+end
+bindings:close()
+actions.EMOTEWHEEL_SETTINGS()
+assert(not EmoteWheelSettings:IsShown())
+actions.EMOTEWHEEL_TOGGLE()
+assert(wheel:IsShown())
+actions.EMOTEWHEEL_SETTINGS()
+assert(EmoteWheelSettings:IsShown() and not wheel:IsShown())
+print("OK: wheel and settings key bindings")

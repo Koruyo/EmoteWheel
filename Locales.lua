@@ -101,3 +101,10 @@ local ids="anvil bark bird boing boop breath breeze chirp clap cloth cough crack
 ns.soundNames={}
 local nextName=(soundNames[locale] or soundNames.enUS):gmatch("[^|]+")
 for id in ids:gmatch("%S+") do ns.soundNames[id]=nextName() end
+
+local settingsBinding = {
+    enUS="Sound settings", deDE="Soundeinstellungen", frFR="Réglages audio",
+    esES="Ajustes de sonido", itIT="Impostazioni audio", ptBR="Configurações de som",
+    ruRU="Настройки звука", koKR="소리 설정", zhCN="音效设置", zhTW="音效設定",
+}
+BINDING_NAME_EMOTEWHEEL_SETTINGS=settingsBinding[locale] or settingsBinding.enUS
