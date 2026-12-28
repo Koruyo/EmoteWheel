@@ -96,5 +96,14 @@ function ns.favorites(root, saved)
         refresh()
         return true
     end
-    return slots,page,toggle
+
+    local function move(from,to)
+        if from==to then return end
+        slots[from],slots[to]=slots[to],slots[from]
+        saved[from],saved[to]=saved[to],saved[from]
+        slots[to].pin=to
+        if slots[from] then slots[from].pin=from end
+        refresh()
+    end
+    return slots,page,toggle,move
 end

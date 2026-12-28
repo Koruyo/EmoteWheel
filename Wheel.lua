@@ -23,8 +23,12 @@ local center = disk:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
 center:SetPoint("CENTER",0,-20)
 local slots, history = {}, {}
 local root, current, hover
-local pins, favorites, togglePin
-local shortcuts = {}
+local pins, favorites, togglePin, movePin
+local shortcuts, targets = {}, {}
+local drag
+local ghost=texture("OVERLAY","Emotes",34)
+ghost:SetAlpha(.85)
+ghost:Hide()
 local function glyph(t, id)
     local u,v=id%16/16,math.floor(id/16)/16
     t:SetTexCoord(u,u+1/16,v,v+1/16)
@@ -44,6 +48,10 @@ for i=1,8 do
     local t=texture("ARTWORK","Emotes",32)
     t:SetPoint("CENTER",52*math.sin(a),52*math.cos(a))
     shortcuts[i]=t
+    local target=texture("BORDER","Wheel",36)
+    target:SetPoint("CENTER",t,"CENTER")
+    target:Hide()
+    targets[i]=target
 end
 
 -- Outer sectors use 1..8, inner shortcuts use 9..16.
@@ -55,7 +63,19 @@ end
 local function hideTip()
     if GameTooltip:IsOwned(disk) then GameTooltip:Hide() end
 end
-wheel:SetScript("OnHide",hideTip)
+local function cancelDrag()
+    if not drag then return end
+    shortcuts[drag.from]:SetAlpha(1)
+    ghost:Hide()
+    for _,target in ipairs(targets) do target:Hide() end
+    drag=nil
+    hover=nil
+end
+
+wheel:SetScript("OnHide",function()
+    cancelDrag()
+    hideTip()
+end)
 
 local function hint(index)
     hideTip()
@@ -73,6 +93,7 @@ local function hint(index)
     local x=disk:GetCenter()
     GameTooltip:SetOwner(disk,x*disk:GetScale()>UIParent:GetWidth()/2 and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
     GameTooltip:AddLine(title,1,.82,.36)
+    if index>8 then GameTooltip:AddLine(ns.dragHint,.45,1,.9,true) end
     GameTooltip:AddLine(info,1,1,1,true)
     GameTooltip:Show()
 end
@@ -143,16 +164,19 @@ local function cursor()
     return x/scale,y/scale
 end
 
-local function hit()
+local function pointer()
     local x,y=cursor()
     local cx,cy=disk:GetCenter()
-    if not cx then return -1 end
-    x,y=x/disk:GetScale()-cx,y/disk:GetScale()-cy
+    if cx then return x/disk:GetScale()-cx,y/disk:GetScale()-cy end
+end
+
+local function hit(x,y)
+    if not x then return -1 end
     local r=x*x+y*y
     if r<75*75 then
         if current==root and r>=32*32 and r<=71*71 then
             local slot=math.floor(math.atan2(x,y)*4/math.pi+.5)%8+1
-            if pins[slot] then return 8+slot end
+            if pins[slot] or drag then return 8+slot end
             if #favorites>0 then return -1 end
         end
         return 0
@@ -163,9 +187,60 @@ local function hit()
     return math.floor(angle*#current/(2*math.pi)+.5)%#current+1
 end
 
-wheel:SetScript("OnUpdate",function() selectSlot(hit()) end)
+local function perform(item)
+    wheel:Hide()
+    local send=C_ChatInfo and C_ChatInfo.PerformEmote or DoEmote
+    send(item.token)
+end
+
+-- Check again on release so a fast drag between two frames is never a click.
+local function updateDrag(x,y)
+    if not x then return end
+    if not drag.active then
+        local dx,dy=x-drag.x,y-drag.y
+        if dx*dx+dy*dy<6*6 then return end
+        drag.active=true
+        selectSlot(-1)
+        shortcuts[drag.from]:SetAlpha(.3)
+        glyph(ghost,pins[drag.from].icon)
+        ghost:Show()
+    end
+    ghost:SetPoint("CENTER",disk,"CENTER",x,y)
+    local slot=hit(x,y)-8
+    if drag.target==slot then return end
+    drag.target=slot
+    for i,target in ipairs(targets) do
+        target:SetShown(true)
+        target:SetAlpha(i==slot and 1 or .5)
+        local size=i==slot and 40 or 34
+        target:SetSize(size,size)
+    end
+end
+
+wheel:SetScript("OnUpdate",function()
+    local x,y=pointer()
+    if drag then updateDrag(x,y) else selectSlot(hit(x,y)) end
+end)
+
+wheel:SetScript("OnMouseUp",function(_,button)
+    if button~="LeftButton" or not drag then return end
+    local x,y=pointer()
+    updateDrag(x,y)
+    local to=hit(x,y)-8
+    local from,active=drag.from,drag.active
+    cancelDrag()
+    if active and to>0 then
+        movePin(from,to)
+        showPage(root)
+    elseif not active and from==to then
+        perform(pins[from])
+    end
+end)
+
 wheel:SetScript("OnMouseDown",function(_,button)
-    local index=hit()
+    if drag then cancelDrag() return end
+    local x,y=pointer()
+    local index=hit(x,y)
     if button=="LeftButton" and index==0 and current==root and #favorites>0 then
         history[1]=root
         showPage(favorites)
@@ -185,13 +260,13 @@ wheel:SetScript("OnMouseDown",function(_,button)
             else
                 showPage(current)
             end
+        elseif index>8 then
+            drag={from=index-8,x=x,y=y}
         elseif item.children then
             history[#history+1]=current
             showPage(item.children)
         else
-            wheel:Hide()
-            local perform=C_ChatInfo and C_ChatInfo.PerformEmote or DoEmote
-            perform(item.token)
+            perform(item)
         end
     end
 end)
@@ -201,7 +276,7 @@ function EmoteWheel_Toggle()
     if not root then
         root=ns.build()
         EmoteWheelDB.favorites=EmoteWheelDB.favorites or {}
-        pins,favorites,togglePin=ns.favorites(root,EmoteWheelDB.favorites)
+        pins,favorites,togglePin,movePin=ns.favorites(root,EmoteWheelDB.favorites)
     end
     history={}
     local x,y=cursor()

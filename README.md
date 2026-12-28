@@ -18,6 +18,7 @@ Das Minimap-Symbol lässt sich ziehen und mit Rechtsklick ausblenden. `/ew map` 
 
 Mit **Umschalt + Linksklick** auf ein Emote heftest du es an den nächsten freien Platz im Innenring. Ein Stern am Emote zeigt dir die Auswahl. Derselbe Klick entfernt es wieder. Die acht Plätze gelten accountweit und behalten ihre Position.
 
+- **Ziehen mit der linken Maustaste** verschiebt einen Favoriten im Innenring. Auf einem belegten Platz tauschen die beiden Symbole die Position. Loslassen außerhalb des Innenrings oder Rechtsklick bricht das Verschieben ab.
 - **Klick auf ein Symbol im Innenring** führt das Emote sofort aus.
 - **Klick auf den Stern in der Mitte** öffnet alle Favoriten mit Namen. Der Stern erscheint ab dem ersten Favoriten.
 - Bei vollem Innenring entfernst du zuerst einen Favoriten. Die übrigen bleiben an ihrem Platz.

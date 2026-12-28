@@ -56,3 +56,17 @@ local favorites = {
     zhTW={"收藏","Shift + 點擊表情即可收藏","Shift + 點擊取消收藏","8個位置已滿，請先取消一個收藏。"},
 }
 ns.favText = favorites[locale] or favorites.enUS
+
+local dragHints = {
+    enUS="Drag to move or swap favorites",
+    deDE="Ziehen zum Verschieben oder Tauschen",
+    frFR="Faites glisser pour déplacer ou échanger des favoris",
+    esES="Arrastra para mover o intercambiar favoritos",
+    itIT="Trascina per spostare o scambiare i preferiti",
+    ptBR="Arraste para mover ou trocar favoritos",
+    ruRU="Перетащите, чтобы переместить или поменять местами",
+    koKR="드래그하여 즐겨찾기 이동 또는 위치 교환",
+    zhCN="拖动以移动或交换收藏位置",
+    zhTW="拖曳以移動或交換收藏位置",
+}
+ns.dragHint=dragHints[locale] or dragHints.enUS

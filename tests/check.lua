@@ -44,7 +44,7 @@ local x,y,performed,loader,disk
 local function noop() end
 local methods={
     Show=function(self) self.visible=true end,
-    Hide=function(self) self.visible=false end,
+    Hide=function(self) self.visible=false if rawget(self,"OnHide") then self:OnHide() end end,
     IsShown=function(self) return self.visible end,
     SetScript=function(self,k,f) self[k]=f end,
     GetEffectiveScale=function() return 1 end,
@@ -76,12 +76,16 @@ loader:OnEvent()
 SlashCmdList.EMOTEWHEEL("map")
 assert(EmoteWheelDB.hide)
 local wheel=EmoteWheelFrame
-local function click(i,n,r)
+local function point(i,n,r)
     r=r or 136
     local a=2*math.pi*(i-1)/n
     x,y=disk.x+r*math.sin(a),disk.y+r*math.cos(a)
+end
+local function click(i,n,r)
+    point(i,n,r)
     wheel:OnUpdate()
     wheel:OnMouseDown("LeftButton")
+    wheel:OnMouseUp("LeftButton")
 end
 local root=ns.build()
 for i,c in ipairs(root) do
@@ -132,6 +136,56 @@ shift=true
 click(2,8,52)
 local saved=EmoteWheelDB.favorites
 assert(not saved[2] and saved[3]==laughs[3].token)
+shift=false
+performed=nil
+local function start(i)
+    point(i,8,52)
+    wheel:OnMouseDown("LeftButton")
+    assert(not performed)
+end
+local function drop(i,r,fast)
+    point(i,8,r or 52)
+    if not fast then wheel:OnUpdate() end
+    wheel:OnMouseUp("LeftButton")
+    assert(wheel:IsShown() and not performed)
+end
+start(1)
+drop(2)
+assert(not saved[1] and saved[2]=="LAUGH")
+start(2)
+drop(3,52,true)
+assert(saved[2]==laughs[3].token and saved[3]=="LAUGH")
+local moved,ordered=ns.favorites(ns.build(),saved)
+assert(moved[3].pin==3 and ordered[2].token=="LAUGH")
+for _,radius in ipairs({0,136,250}) do
+    start(3)
+    drop(1,radius)
+    assert(saved[3]=="LAUGH" and saved[1]==nil)
+end
+start(3)
+point(1,8,52)
+wheel:OnUpdate()
+drop(3)
+start(3)
+wheel:OnMouseDown("RightButton")
+drop(1)
+start(3)
+wheel:Hide()
+EmoteWheel_Toggle()
+drop(1)
+assert(saved[3]=="LAUGH" and saved[1]==nil)
+start(3)
+x=x+2
+wheel:OnMouseUp("LeftButton")
+assert(performed=="LAUGH" and not wheel:IsShown())
+performed=nil
+EmoteWheel_Toggle()
+start(3)
+drop(2)
+start(2)
+drop(1)
+assert(saved[1]=="LAUGH" and not saved[2] and saved[3]==laughs[3].token)
+print("OK: move, swap, fast release, cancel, jitter, saved order")
 local restored,page=ns.favorites(ns.build(),saved)
 assert(#page==7 and not restored[2] and restored[3].pin==3)
 shift=false
