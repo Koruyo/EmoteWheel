@@ -159,6 +159,25 @@ x,y=0,720
 EmoteWheel_Toggle()
 wheel:OnUpdate()
 assert(wheel:IsShown() and disk.x==220 and disk.y==500)
+local starters="WAVE THANK NOD NO LAUGH CHEER"
+assert(table.concat(EmoteWheelDB.favorites," ")==starters)
+shift=true
+for i=1,6 do click(i,8,52) end
+shift=false
+assert(not next(EmoteWheelDB.favorites))
+local _,empty=ns.favorites(ns.build(),EmoteWheelDB)
+assert(#empty==0)
+local upgrade={favorites={"SIT","SLEEP"}}
+ns.favorites(ns.build(),upgrade)
+assert(table.concat(upgrade.favorites," ")=="SIT SLEEP "..starters)
+local custom={favorites={[2]="THANK",[6]="WAVE",[8]="DANCE"}}
+local _,customPage=ns.favorites(ns.build(),custom)
+assert(#customPage==7 and custom.favorites[2]=="THANK" and custom.favorites[6]=="WAVE" and custom.favorites[8]=="DANCE")
+local fullDB={favorites={"SIT","SLEEP","LOVE","BOW","HUG","DANCE","SALUTE","CRY"}}
+local original=table.concat(fullDB.favorites)
+ns.favorites(ns.build(),fullDB)
+assert(table.concat(fullDB.favorites)==original)
+print("OK: initial favorites, existing slots, duplicates, full wheel and intentional removal")
 for i,c in ipairs(root) do
     click(i,#root)
     for j,g in ipairs(c.children) do
@@ -238,7 +257,7 @@ assert(not saved[1] and saved[2]=="LAUGH")
 start(2)
 drop(3,52,true)
 assert(saved[2]==laughs[3].token and saved[3]=="LAUGH")
-local moved,ordered=ns.favorites(ns.build(),saved)
+local moved,ordered=ns.favorites(ns.build(),EmoteWheelDB)
 assert(moved[3].pin==3 and ordered[2].token=="LAUGH")
 for _,radius in ipairs({0,136,250,350}) do
     start(3)
@@ -270,7 +289,7 @@ start(2)
 drop(1)
 assert(saved[1]=="LAUGH" and not saved[2] and saved[3]==laughs[3].token)
 print("OK: move, swap, fast release, cancel, jitter, saved order")
-local restored,page=ns.favorites(ns.build(),saved)
+local restored,page=ns.favorites(ns.build(),EmoteWheelDB)
 assert(#page==7 and not restored[2] and restored[3].pin==3)
 shift=false
 performed=nil

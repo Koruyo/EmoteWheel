@@ -331,8 +331,7 @@ function ns.emoteRoot()
     if not root then
         root=ns.build()
         ns.initSounds()
-        EmoteWheelDB.favorites=EmoteWheelDB.favorites or {}
-        pins,favorites,togglePin,movePin=ns.favorites(root,EmoteWheelDB.favorites)
+        pins,favorites,togglePin,movePin=ns.favorites(root,EmoteWheelDB)
     end
     return root
 end

@@ -44,6 +44,8 @@ Für **Emote-Menü öffnen** und **Soundeinstellungen** kannst du jeweils zwei T
 
 ## Favoriten
 
+Beim ersten Öffnen nach Installation oder Update auf 0.15.0 ergänzt EmoteWheel einmalig **Winken, Danken, Nicken, Nein, Lachen und Jubeln** auf freien Plätzen. Deine vorhandenen Favoriten bleiben an ihrer Position. Entfernte Einträge werden danach nicht automatisch wieder hinzugefügt.
+
 Mit **Umschalt + Linksklick** auf ein Emote heftest du es an den nächsten freien Platz im Innenring. Ein Stern am Emote zeigt dir die Auswahl. Derselbe Klick entfernt es wieder. Die acht Plätze gelten accountweit und behalten ihre Position.
 
 - **Ziehen mit der linken Maustaste** verschiebt einen Favoriten im Innenring. Auf einem belegten Platz tauschen die beiden Symbole die Position. Loslassen außerhalb des Innenrings oder Rechtsklick bricht das Verschieben ab.

@@ -56,8 +56,12 @@ function ns.build()
     return root
 end
 
+local starters={"WAVE","THANK","NOD","NO","LAUGH","CHEER"}
+
 -- Keep absolute slot numbers so removing a favorite never moves the others.
-function ns.favorites(root, saved)
+function ns.favorites(root, db)
+    db.favorites=db.favorites or {}
+    local saved=db.favorites
     local byToken, slots, page = {}, {}, {}
     local function collect(items)
         for _,item in ipairs(items) do
@@ -95,6 +99,16 @@ function ns.favorites(root, saved)
         end
         refresh()
         return true
+    end
+
+    -- Seed once, including upgrades with existing pins. Never refill cleared slots.
+    if not db.starterFavoritesApplied then
+        for _,token in ipairs(starters) do
+            if #page==8 then break end
+            local item=byToken[token]
+            if item and not item.pin then toggle(item) end
+        end
+        db.starterFavoritesApplied=true
     end
 
     local function move(from,to)
