@@ -1,7 +1,7 @@
 local _, ns = ...
 local wheel = CreateFrame("Frame", "EmoteWheelFrame", UIParent)
 wheel:Hide()
-wheel:SetAllPoints(UIParent)
+-- Limit input capture to the wheel, even when it stays open.
 wheel:SetFrameStrata("FULLSCREEN_DIALOG")
 wheel:EnableMouse(true)
 local radius, margin = 220, 80
@@ -110,7 +110,7 @@ local function entry(index)
 end
 
 local function hideTip()
-    if GameTooltip:IsOwned(disk) then GameTooltip:Hide() end
+    if ns.tip:IsOwned(disk) then ns.tip:Hide() end
 end
 local function cancelDrag()
     if not drag then return end
@@ -124,15 +124,15 @@ end
 wheel:SetScript("OnHide",function()
     adjustment=nil
     cancelDrag()
-    hideTip()
+    ns.tip:Hide()
 end)
 
 local function hint(index)
     hideTip()
     if index==-2 then
-        GameTooltip:SetOwner(disk,"ANCHOR_CURSOR")
-        GameTooltip:AddLine(ns.moveHint,1,.85,.45)
-        GameTooltip:Show()
+        ns.tip:SetOwner(disk,"ANCHOR_CURSOR")
+        ns.tip:AddLine(ns.moveHint,1,.85,.45)
+        ns.tip:Show()
         return
     end
     local item=entry(index)
@@ -147,13 +147,13 @@ local function hint(index)
         return
     end
     local x=disk:GetCenter()
-    GameTooltip:SetOwner(disk,x*disk:GetScale()>UIParent:GetWidth()/2 and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
-    GameTooltip:AddLine(title,1,.82,.36)
+    ns.tip:SetOwner(disk,x*disk:GetScale()>UIParent:GetWidth()/2 and "ANCHOR_LEFT" or "ANCHOR_RIGHT",item and item.icon)
+    ns.tip:AddLine(title,1,.82,.36)
     if item and item.token then ns.chatHint(item) end
-    if item and ns.hasVoice(item.token) then GameTooltip:AddLine(ns.nativeHint,.55,1,.45,true) end
-    if index>8 then GameTooltip:AddLine(ns.dragHint,1,.82,.34,true) end
-    GameTooltip:AddLine(info,1,1,1,true)
-    GameTooltip:Show()
+    if item and ns.hasVoice(item.token) then ns.tip:AddLine(ns.nativeHint,.55,1,.45,true) end
+    if index>8 then ns.tip:AddLine(ns.dragHint,1,.82,.34,true) end
+    ns.tip:AddLine(info,1,1,1,true)
+    ns.tip:Show()
 end
 
 local function selectSlot(index)
@@ -207,13 +207,13 @@ function ns.viewButton(parent,name,icon,title,action)
         button:SetHighlightTexture(ns.art(icon),"ADD")
     end)
     button:SetScript("OnEnter",function(self)
-        GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
-        GameTooltip:AddLine(title,1,.85,.45)
-        GameTooltip:Show()
+        ns.tip:SetOwner(self,"ANCHOR_RIGHT")
+        ns.tip:AddLine(title,1,.85,.45)
+        ns.tip:Show()
     end)
-    button:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    button:SetScript("OnLeave",function() ns.tip:Hide() end)
     button:SetScript("OnClick",function()
-        GameTooltip:Hide()
+        ns.tip:Hide()
         if action then action() end
     end)
     return button
@@ -221,7 +221,7 @@ end
 
 local listButton=ns.viewButton(disk,"EmoteWheelListButton","List",ns.listText[1],function() ns.toggleList() end)
 local closeButton=ns.viewButton(disk,"EmoteWheelCloseButton","Close",ns.L[3],function() wheel:Hide() end)
-local settingsButton=ns.viewButton(disk,"EmoteWheelSettingsButton","Settings",SETTINGS or OPTIONS or "Settings",ns.toggleSettings)
+local settingsButton=ns.viewButton(disk,"EmoteWheelSettingsButton","Settings",BINDING_NAME_EMOTEWHEEL_SETTINGS,ns.toggleSettings)
 local resizeButton=ns.viewButton(disk,"EmoteWheelResizeButton","Resize",ns.wheelSizeLabel)
 settingsButton:SetPoint("CENTER",-174,-174)
 resizeButton:SetPoint("CENTER",174,-174)
@@ -379,6 +379,9 @@ local function place(x,y)
     local cy=clamp(y,UIParent:GetHeight()-scale*extraHeight())
     disk:ClearAllPoints()
     disk:SetPoint("CENTER",UIParent,"BOTTOMLEFT",cx,cy)
+    wheel:ClearAllPoints()
+    wheel:SetPoint("CENTER",UIParent,"BOTTOMLEFT",cx*scale,cy*scale)
+    wheel:SetSize(radius*2*scale,radius*2*scale)
     closeDistance=radius+margin/scale
     local xMouse,yMouse=cursor()
     local dx,dy=xMouse/scale-cx,yMouse/scale-cy
@@ -440,7 +443,7 @@ wheel:SetScript("OnUpdate",function()
     -- Clamping the wheel in a screen corner can put the cursor outside at open.
     if x*x+y*y <= closeDistance*closeDistance then
         closeArmed=true
-    elseif closeArmed then
+    elseif closeArmed and EmoteWheelDB.closeOnLeave then
         wheel:Hide()
         return
     end
@@ -469,7 +472,7 @@ wheel:SetScript("OnMouseDown",function(_,button)
     local x,y=pointer()
     local index=hit(x,y)
     if button=="RightButton" and x and x*x+y*y>radius*radius then
-        wheel:Hide()
+        return
     elseif button=="LeftButton" and index==-2 then
         if IsShiftKeyDown() then
             EmoteWheelDB.openAtCursor=true
@@ -545,7 +548,7 @@ function ns.showWheelPreview(panel)
     local px,py=panel:GetCenter()
     if not px then return end
     if not preview then
-        -- Only the artwork changes parent. The full-screen input frame stays hidden.
+        -- Only the artwork changes parent. The input frame stays hidden.
         preview=CreateFrame("Frame","EmoteWheelPreview",UIParent)
         preview:Hide()
         preview:SetAllPoints(UIParent)
@@ -592,7 +595,9 @@ end
 
 -- Keep the existing binding ID and share the preference with the minimap.
 function EmoteWheel_Toggle()
-    if EmoteWheelDB.lastView=="list" then
+    if wheel:IsShown() then
+        wheel:Hide()
+    elseif EmoteWheelDB.lastView=="list" then
         ns.openList()
     else
         ns.openWheel()

@@ -4,12 +4,13 @@ local media="Interface\\AddOns\\EmoteWheel\\Media\\"
 local listeners={}
 
 function ns.originalTheme()
-    return EmoteWheelDB and EmoteWheelDB.theme=="original" or false
+    local choice=EmoteWheelDB and EmoteWheelDB.theme
+    return choice~="wow" and choice~="dragon"
 end
 
 function ns.dragonTheme()
     local choice=EmoteWheelDB and EmoteWheelDB.theme
-    return choice==nil or choice=="dragon"
+    return choice=="dragon"
 end
 
 -- Some textures exist before saved variables load, others are built on first use.

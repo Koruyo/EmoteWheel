@@ -8,13 +8,13 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 Über das Zahnrad, einen Rechtsklick auf das Minimap-Symbol oder `/ew settings` öffnest du drei Tabs.
 
-- **Allgemein** enthält das Minimap-Symbol und die Tastenkürzel.
+- **Allgemein** enthält das Minimap-Symbol, die Tastenkürzel und das automatische Schließen.
 - **Design** enthält die Designauswahl, Öffnungsposition, Größe, Transparenz und Sperre.
 - **Sounds** enthält den Hauptschalter, die Lautstärke, die Suche und die einzelnen Hörproben.
 
 Beim Wechsel bleiben Suchbegriff und Seite erhalten. Das Fenster merkt sich den zuletzt geöffneten Tab bis zum nächsten Neuladen der Benutzeroberfläche.
 
-Unter **Einstellungen → Design** wechselst du zwischen **Onyxia** (Standard ohne gespeicherte Wahl), **WoW** und **Original** (blau und türkis aus Version 0.18.0). Die Vorschau zeigt das gewählte Design beim Anklicken. Die Wahl gilt accountweit und wird ohne Neuladen auf Rad, Liste, Einstellungen und Minimap-Symbol angewendet.
+Unter **Einstellungen → Design** wechselst du zwischen **Original** (Standard), **WoW** und **Onyxia**. Die Vorschau zeigt das gewählte Design beim Anklicken. Die Wahl gilt accountweit und wird ohne Neuladen auf Rad, Liste, Einstellungen, Tooltips und Minimap-Symbol angewendet. Externe Broker-Leisten bestimmen den Rahmen ihrer eigenen Tooltips.
 
 Onyxia ersetzt Drachenglut und übernimmt die bisherige Auswahl. Jedes Design hat 227 passende Symbole mit 91 Gesichtsmotiven und 136 weiteren Grafiken für Gesten, Tiere, Gegenstände und Kategorien. Die Symbole wechseln auch in den Favoriten, der Liste und den Soundeinstellungen. Das Leuchten und die Funken am Rad pausieren im Kampf.
 
@@ -38,7 +38,9 @@ Im WoW-Design nutzen Liste und Einstellungen die Dialograhmen und Titelleisten d
 
 **Umschalt + Linksklick auf den Rand** wechselt zu **Am Mauszeiger**. Der gespeicherte Platz bleibt erhalten.
 
-**Schließen** kannst du das Rad auf jeder Ebene mit dem **X rechts oben**. Auch ein Rechtsklick außerhalb oder eine Mausbewegung mehr als 80 UI-Pixel über den Rand hinaus schließt das Rad. Beim Verschieben eines Favoriten ist das automatische Schließen pausiert.
+**Schließen** kannst du das Rad auf jeder Ebene mit derselben Taste, mit der du es geöffnet hast, oder mit dem **X rechts oben**. Ein Rechtsklick außerhalb schließt es nicht.
+
+Unter **Einstellungen → Allgemein → Rad bei größerem Mausabstand schließen** kannst du das automatische Schließen einschalten. Es greift erst, wenn der Mauszeiger mehr als 80 UI-Pixel über den Rand hinauswandert. Beim Verschieben von Favoriten und beim Verschieben oder Skalieren des Rads pausiert es.
 
 Mit **Position und Größe des Rads sperren** in den Einstellungen schützt du deine Auswahl accountweit. Der Außenrand reagiert dann weder auf Ziehen noch auf Umschalt + Klick. Der Skaliergriff verschwindet, die Öffnungsposition und der Größenregler sind gesperrt. Im Modus **Am Mauszeiger** folgt das Rad beim Öffnen weiterhin dem Mauszeiger. Für einen festen Platz wähle vor dem Sperren **Gespeicherte Position**. Die Sperre ist standardmäßig aus.
 
@@ -100,7 +102,7 @@ Bei der Auswahl spielt EmoteWheel für stumme Emotes kurze Effekte über den WoW
 
 251 Emotes in 8 Kategorien und 36 Untergruppen. Der Client bestimmt anhand seiner Emote-Kennungen, welche Einträge erscheinen. Zusätzliche Kennungen landen unter **Aktionen → Weitere**. Fehlen die Kennungen vollständig, verwendet das Addon den eingebauten Katalog. Freitext über /me ist kein vordefiniertes Emote.
 
-Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Russisch, Koreanisch und Chinesisch (vereinfacht und traditionell). Die meisten Emote-Namen stammen aus den lokalisierten Slash-Befehlen des Clients. Die Vorschau zeigt eine Illustration mit den mitgelieferten Texturen.
+Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Russisch, Koreanisch und Chinesisch (vereinfacht und traditionell). Die meisten Emote-Namen stammen aus den lokalisierten Slash-Befehlen des Clients. Die Suche berücksichtigt auch Großbuchstaben mit Akzenten und kyrillische Buchstaben.
 
 ## Development
 
@@ -110,7 +112,7 @@ After changing any source OGG in `Media/Sounds`, run `python tools/volume.py` wi
 
 ## Chatvorschau
 
-Beim Überfahren eines Emotes im Rad, in den Favoriten oder in der Liste zeigt **Chat ≈** einen Beispieltext aus Sicht anderer Spieler. Der Text berücksichtigt bei vielen Emotes das aktuelle Ziel. Der deutsche Client verwendet deutsche Beispiele, die übrigen Clients englische. Die Formulierung kann im Spiel abweichen. Manche Aktionen spielen nur eine Animation ab. Die Vorschau sendet nichts und spielt keinen Ton ab.
+Beim Überfahren eines Emotes im Rad, in den Favoriten oder in der Liste zeigt **Chat ≈** einen Beispieltext aus Sicht anderer Spieler. Der Text berücksichtigt bei vielen Emotes das aktuelle Ziel. Für alle 251 Emotes gibt es Beispiele in der jeweiligen Clientsprache. Spanisch für Spanien und Mexiko verwendet dieselben Texte. Die Formulierung kann im Spiel abweichen. Manche Aktionen spielen nur eine Animation ab. Die Vorschau sendet nichts und spielt keinen Ton ab.
 
 ## Releases
 

@@ -25,7 +25,7 @@ local function indexMenu(root)
             else
                 local path=category.label.."  /  "..group.label
                 entries[#entries+1]={item=item,category=category,group=group,path=path,
-                    search=(item.label.." "..item.token.." "..path..(aliases[item.token] or "")):lower()}
+                    search=ns.fold(item.label.." "..item.token.." "..path..(aliases[item.token] or ""))}
             end
         end
     end
@@ -170,11 +170,11 @@ local function createList()
     pinned:SetChecked(state.pinned==true)
     voiced:SetChecked(state.voiced==true)
     voiced:SetScript("OnEnter",function(self)
-        GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
-        GameTooltip:AddLine(ns.nativeHint,.55,1,.45)
-        GameTooltip:Show()
+        ns.tip:SetOwner(self,"ANCHOR_RIGHT")
+        ns.tip:AddLine(ns.nativeHint,.55,1,.45)
+        ns.tip:Show()
     end)
-    voiced:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    voiced:SetScript("OnLeave",function() ns.tip:Hide() end)
     button(frame,L[7],450,80,143,function()
         category,group=nil,nil
         pinned:SetChecked(false)
@@ -226,11 +226,11 @@ local function createList()
         end
         pin:SetScript("OnClick",toggle)
         pin:SetScript("OnEnter",function(self)
-            GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
-            GameTooltip:AddLine(ns.favText[1],1,.82,.36)
-            GameTooltip:Show()
+            ns.tip:SetOwner(self,"ANCHOR_RIGHT")
+            ns.tip:AddLine(ns.favText[1],1,.82,.36)
+            ns.tip:Show()
         end)
-        pin:SetScript("OnLeave",function() GameTooltip:Hide() end)
+        pin:SetScript("OnLeave",function() ns.tip:Hide() end)
         row:SetScript("OnClick",function(self)
             local item=self.item
             if not item then return end
@@ -243,15 +243,15 @@ local function createList()
             end
         end)
         row:SetScript("OnEnter",function(self)
-            GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
-            GameTooltip:AddLine(self.item.label,1,.82,.36)
+            ns.tip:SetOwner(self,"ANCHOR_RIGHT",self.item.icon)
+            ns.tip:AddLine(self.item.label,1,.82,.36)
             ns.chatHint(self.item)
-            GameTooltip:AddLine(ns.playEmoteHint,1,1,1,true)
-            if ns.hasVoice(self.item.token) then GameTooltip:AddLine(ns.nativeHint,.55,1,.45,true) end
-            GameTooltip:AddLine(ns.favText[self.item.pin and 3 or 2],1,1,1,true)
-            GameTooltip:Show()
+            ns.tip:AddLine(ns.playEmoteHint,1,1,1,true)
+            if ns.hasVoice(self.item.token) then ns.tip:AddLine(ns.nativeHint,.55,1,.45,true) end
+            ns.tip:AddLine(ns.favText[self.item.pin and 3 or 2],1,1,1,true)
+            ns.tip:Show()
         end)
-        row:SetScript("OnLeave",function() GameTooltip:Hide() end)
+        row:SetScript("OnLeave",function() ns.tip:Hide() end)
     end
 
     refresh=function(reset)
@@ -261,7 +261,7 @@ local function createList()
         state.group=group and group.key
         state.pinned=not not pinned:GetChecked()
         state.voiced=not not voiced:GetChecked()
-        local query=state.search:lower():gsub("^/","")
+        local query=ns.fold(state.search):gsub("^/","")
         hint:SetShown(state.search=="")
         filtered={}
         for _,entry in ipairs(all) do
@@ -301,7 +301,7 @@ local function createList()
     search:SetScript("OnTextChanged",function()
         if search:GetText()~=state.search then refresh(true) end
     end)
-    frame:SetScript("OnHide",function() search:ClearFocus() menu:Hide() GameTooltip:Hide() end)
+    frame:SetScript("OnHide",function() search:ClearFocus() menu:Hide() ns.tip:Hide() end)
     frame:SetScript("OnShow",function() refresh(false) end)
     return frame
 end

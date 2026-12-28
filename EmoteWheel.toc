@@ -2,21 +2,34 @@
 ## Title: |cffffd100EmoteWheel|r
 ## Notes: Browse emotes with a radial menu. /ew
 ## Notes-deDE: Emotes per Maus im Rad auswählen. /ew
+## Notes-enGB: Browse emotes with a radial menu. /ew
+## Notes-frFR: Choisissez une émote dans le menu radial. /ew
+## Notes-esES: Elige un gesto en el menú radial. /ew
+## Notes-esMX: Elige un gesto en el menú radial. /ew
+## Notes-itIT: Scegli un gesto nel menu radiale. /ew
+## Notes-ptBR: Escolha um gesto no menu radial. /ew
+## Notes-ptPT: Escolhe um gesto no menu radial. /ew
+## Notes-ruRU: Выберите эмоцию в круговом меню. /ew
+## Notes-koKR: 원형 메뉴에서 감정표현을 선택하세요. /ew
+## Notes-zhCN: 使用环形菜单选择表情。/ew
+## Notes-zhTW: 使用環形選單選擇表情。/ew
 ## Author: Koruyo
-## Version: 0.24.1
+## Version: 0.25.0
 ## X-License: MIT
 ## SavedVariables: EmoteWheelDB
-## IconTexture: Interface\AddOns\EmoteWheel\Media\Onyxia\Icon.tga
+## IconTexture: Interface\AddOns\EmoteWheel\Media\Original\Icon.png
 ## X-Website: https://github.com/Koruyo/EmoteWheel
 ## AddonCompartmentFunc: EmoteWheel_Toggle
 
 Catalog.lua
 Locales.lua
+ChatLocales.lua
 Menu.lua
 Chat.lua
 Sounds.lua
 Hotkeys.lua
 Theme.lua
+Tooltip.lua
 Settings.lua
 Wheel.lua
 List.lua

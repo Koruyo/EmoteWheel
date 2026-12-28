@@ -1,5 +1,12 @@
 # EmoteWheel
 
+## 0.25.0
+
+- Press the menu key again or click X to close the wheel. Right-clicking outside no longer dismisses it. Enable distance-based closing in General if desired.
+- Original is the default for profiles without a saved theme. Existing explicit selections stay in place.
+- Tooltips match the active theme and show the corresponding icon.
+- Localize all 251 chat previews, target variants, settings hints and addon descriptions. Improve case-insensitive search for accented letters and Cyrillic.
+
 ## 0.24.1
 
 - Complete all three icon sets with 136 additional themed symbols per design, including gestures, animals, objects, categories and the favorites star.

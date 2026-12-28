@@ -114,7 +114,7 @@ function ns.soundList()
         local title=ns.soundNames[id]
         local text=table.concat(names,", ")
         list[#list+1]={id=id,title=title,icon=icon,description=text,
-            search=(title.." "..text.." "..tokens.." "..id):lower()}
+            search=ns.fold(title.." "..text.." "..tokens.." "..id)}
     end
     table.sort(list,function(a,b) return a.title<b.title end)
     return list

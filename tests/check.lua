@@ -6,6 +6,8 @@ load("Catalog")
 load("Menu")
 local targetName
 function UnitName(unit) if unit=="player" then return "Mira" end return targetName end
+load("Locales")
+load("ChatLocales")
 load("Chat")
 local seen,count={},0
 for _,c in ipairs(ns.catalog) do
@@ -19,18 +21,42 @@ for _,c in ipairs(ns.catalog) do
     end
 end
 assert(count==251)
-for _,locale in ipairs({"enUS","deDE","frFR","itIT","esES","esMX","ptBR","ruRU","koKR","zhCN","zhTW"}) do
+local waves={enUS="waves",deDE="winkt",frFR="fait un signe de la main",itIT="saluta con la mano",
+    esES="saluda con la mano",ptBR="acena",ruRU="машет рукой",koKR="손을 흔듭니다",zhCN="挥手",zhTW="揮手"}
+local withTarget={}
+for _,locale in ipairs({"enUS","enGB","ptPT","deDE","frFR","itIT","esES","esMX","ptBR","ruRU","koKR","zhCN","zhTW"}) do
     lang=locale
     load("Locales")
+    load("ChatLocales")
+    load("Chat")
+    assert(ns.phrases.WAVE[1]==waves[ns.locale],locale)
+    assert(ns.fold("ÉCOLE ÜBER ЁЖИК")=="école über ёжик")
+    assert(ns.capitalize("ёжик")=="Ёжик")
+    assert(#ns.closeText==2 and ns.chatLabel and ns.playerLabel)
+    for token in pairs(seen) do
+        local phrase=assert(ns.phrases[token],token)
+        assert(ns.emoteLabel(token)~="" and not phrase[1]:find("@"))
+        if locale=="enUS" then withTarget[token]=phrase[2]~=nil end
+        assert(withTarget[token]==(phrase[2]~=nil),locale..token)
+        targetName="Thrall"
+        local line=ns.chatExample(token)
+        assert(not line:find("@") and (not phrase[2] or line:find("Thrall")),token)
+        issecretvalue=function(name) return name=="Thrall" end
+        assert(not ns.chatExample(token):find("Thrall"))
+        issecretvalue=nil
+        targetName=nil
+        assert(not ns.chatExample(token):find("Thrall"))
+    end
     local root=ns.build()
     local names=0
     for _ in pairs(ns.soundNames) do names=names+1 end
     assert(names==52 and #ns.settingsText==5 and #ns.mapText==3 and #ns.positionText==3 and ns.lockText and #ns.themeText==2 and #ns.settingsTabs==3)
     assert(#root==8 and #ns.L==6 and #ns.favText==4)
-    assert(root[8].children[6].label~="Habits" or lang=="enUS")
+    assert(root[8].children[6].label~="Habits" or ns.locale=="enUS")
 end
 lang="deDE"
 load("Locales")
+load("ChatLocales")
 EMOTE61_TOKEN="LAUGH"
 EMOTE61_CMD1="/lachen"
 EMOTE62_TOKEN="LAUGH"
@@ -51,8 +77,11 @@ local function noop() end
 local methods={
     SetNormalTexture=function(self,path) self.normalPath=path end,
     SetTexture=function(self,path) self.texturePath=path end,
+    SetBackdropBorderColor=function(self,r,g,b) self.border={r,g,b} end,
     SetBackdrop=function(self,style) self.backdrop=style end,
     SetText=function(self,text) self.text=text end,
+    GetStringHeight=function() return 16 end,
+    GetStringWidth=function(self) return #self:GetText()*7 end,
     GetText=function(self) return rawget(self,"text") or "" end,
     Enable=function(self) self.enabled=true end,
     Disable=function(self) self.enabled=false end,
@@ -145,13 +174,14 @@ end
 function SaveBindings(set) assert(set==2) saves=saves+1 end
 load("Hotkeys")
 load("Theme")
+load("Tooltip")
 load("Settings")
 load("Wheel")
 load("List")
 load("Minimap")
 local mapLoader=loader
 mapLoader:OnEvent("PLAYER_LOGIN")
-assert(ns.dragonTheme())
+assert(ns.originalTheme() and not ns.dragonTheme())
 EmoteWheelDB.theme="wow"
 ns.applyTheme()
 SlashCmdList.EMOTEWHEEL("map")
@@ -213,7 +243,13 @@ click(1,4)
 click(1,1,250)
 assert(wheel:IsShown())
 wheel:OnMouseDown("RightButton")
+assert(wheel:IsShown())
+point(1,1,450)
+wheel:OnUpdate()
+assert(wheel:IsShown() and not EmoteWheelDB.closeOnLeave)
+EmoteWheel_Toggle()
 assert(not wheel:IsShown())
+EmoteWheelDB.closeOnLeave=true
 x,y=640,360
 EmoteWheel_Toggle()
 click(2,8)
@@ -224,7 +260,7 @@ point(1,1,301)
 wheel:OnUpdate()
 assert(not wheel:IsShown())
 print("OK: repeated selections, outside click, close distance, corner opening")
-print("OK: 251 emotes, 11 locales, paging, minimap, edge clamping and navigation")
+print("OK: 251 emotes, 13 locales, paging, minimap, edge clamping and navigation")
 
 local laughs=root[2].children[1].children
 performed=nil
@@ -782,6 +818,16 @@ print("OK: list filters, search, page, reload, missing groups, page clamping and
 -- The minimap checkbox and slash command must stay in sync without a broker.
 ns.toggleSettings()
 tab("Allgemein")
+local auto=EmoteWheelCloseOnLeave
+assert(auto:GetChecked())
+auto:SetChecked(false)
+auto:OnClick()
+ns.refreshSettings()
+assert(not EmoteWheelDB.closeOnLeave and not auto:GetChecked())
+auto:OnEnter()
+assert(EmoteWheelTooltip:IsShown())
+auto:OnLeave()
+assert(not EmoteWheelTooltip:IsShown())
 local map=EmoteWheelShowMinimap
 assert(not map:GetChecked() and EmoteWheelDB.hide)
 map:SetChecked(true)
@@ -1073,6 +1119,14 @@ local function switch(text,id)
             local path=ns.art("Emotes"):gsub("\\","/")
             assert(sectors==8 and path:find("/Media/"..atlas,1,true))
             assert(row.icon.texturePath==ns.art("Emotes"))
+            local tip=EmoteWheelTooltip
+            assert(tip.border[1]==({original=.18,wow=.9,dragon=.65})[id])
+            ns.tip:SetOwner(disk,"ANCHOR_LEFT",0)
+            ns.tip:AddLine("Lachen",1,.82,.36)
+            ns.chatHint({token="LAUGH"})
+            ns.tip:Show()
+            assert(tip:IsShown() and tip.height>40 and ns.tip:IsOwned(disk))
+            ns.tip:Hide()
             local atlasCount=0
             for _,t in ipairs(frames) do
                 if rawget(t,"texturePath")==ns.art("Emotes") then atlasCount=atlasCount+1 end
@@ -1129,6 +1183,8 @@ print("OK: live theme switching, preview sectors, locked wheel, settings, list, 
 
 for _,locale in ipairs({"deDE","enUS"}) do
     lang=locale
+    load("Locales")
+    load("ChatLocales")
     load("Chat")
     targetName=nil
     assert(ns.chatExample("WAVE")==(locale=="deDE" and "Mira winkt." or "Mira waves."))
@@ -1147,9 +1203,11 @@ end
 print("OK: 251 chat examples, German and English, targets and restricted names")
 
 lang="deDE"
+load("Locales")
+load("ChatLocales")
 load("Chat")
 local chatLine
-function GameTooltip:AddLine(line)
+function ns.tip:AddLine(line)
     if line:find("Chat ≈ ",1,true) then chatLine=line end
 end
 performed,played=nil,nil

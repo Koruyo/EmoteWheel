@@ -1,7 +1,8 @@
 local _, ns = ...
 local locale = GetLocale()
-local aliases = { esMX="esES", ptPT="ptBR" }
+local aliases = { enGB="enUS", esMX="esES", ptPT="ptBR" }
 locale = aliases[locale] or locale
+ns.locale=locale
 -- Category names follow the ids in Catalog.lua. Emote commands come from WoW.
 local titles = {
     frFR="Salutations|Bonjour|Départ|Politesse|Éloges|Loisirs|Rires|Fête|Blagues|Animaux|Affection|Romance|Proximité|Soutien|Timidité|Émotions|Joie|Surprise|Tristesse|Peur|Dépit|Dialogue|Réponses|Paroles|Pensées|Regards|Demandes|Groupe|Attaque|Défense|Ordres|Voyage|Conflit|Menaces|Moqueries|Bagarre|Colère|Actions|Postures|Gestes|Repas|Santé|Fatigue|Manies",
@@ -16,14 +17,14 @@ local titles = {
 local labels = {
     enUS={"Open emote menu","Back","Close","More","Left click to open • Drag to move","Right click for settings"},
     deDE={"Emote-Menü öffnen","Zurück","Schließen","Weitere","Linksklick öffnet das Menü • Ziehen verschiebt das Symbol","Rechtsklick öffnet die Einstellungen"},
-    frFR={"Ouvrir les émotes","Retour","Fermer","Autres","Clic gauche pour ouvrir • Glisser pour déplacer","Clic droit pour les réglages audio"},
-    esES={"Abrir menú de gestos","Volver","Cerrar","Más","Clic izquierdo para abrir • Arrastra para mover","Clic derecho para ajustar el sonido"},
-    itIT={"Apri menu gesti","Indietro","Chiudi","Altro","Clic sinistro per aprire • Trascina per spostare","Clic destro per le impostazioni audio"},
-    ptBR={"Abrir menu de gestos","Voltar","Fechar","Mais","Clique esquerdo para abrir • Arraste para mover","Clique direito para configurar o som"},
-    ruRU={"Открыть меню эмоций","Назад","Закрыть","Ещё","ЛКМ открывает • Перетащите для перемещения","ПКМ открывает настройки звука"},
-    koKR={"감정표현 메뉴 열기","뒤로","닫기","기타","왼쪽 클릭으로 열기 • 드래그로 이동","오른쪽 클릭으로 소리 설정 열기"},
-    zhCN={"打开表情菜单","返回","关闭","更多","左键打开 • 拖动移动","右键打开音效设置"},
-    zhTW={"開啟表情選單","返回","關閉","更多","左鍵開啟 • 拖曳移動","右鍵開啟音效設定"},
+    frFR={"Ouvrir les émotes","Retour","Fermer","Autres","Clic gauche pour ouvrir • Glisser pour déplacer","Clic droit pour les réglages"},
+    esES={"Abrir menú de gestos","Volver","Cerrar","Más","Clic izquierdo para abrir • Arrastra para mover","Clic derecho para abrir los ajustes"},
+    itIT={"Apri menu gesti","Indietro","Chiudi","Altro","Clic sinistro per aprire • Trascina per spostare","Clic destro per le impostazioni"},
+    ptBR={"Abrir menu de gestos","Voltar","Fechar","Mais","Clique esquerdo para abrir • Arraste para mover","Clique direito para abrir as configurações"},
+    ruRU={"Открыть меню эмоций","Назад","Закрыть","Ещё","ЛКМ открывает • Перетащите для перемещения","ПКМ открывает настройки"},
+    koKR={"감정표현 메뉴 열기","뒤로","닫기","기타","왼쪽 클릭으로 열기 • 드래그로 이동","오른쪽 클릭으로 설정 열기"},
+    zhCN={"打开表情菜单","返回","关闭","更多","左键打开 • 拖动移动","右键打开设置"},
+    zhTW={"開啟表情選單","返回","關閉","更多","左鍵開啟 • 拖曳移動","右鍵開啟設定"},
 }
 ns.L = labels[locale] or labels.enUS
 BINDING_HEADER_EMOTEWHEEL = "EmoteWheel"
@@ -40,7 +41,12 @@ local laughter = {
 }
 function ns.emoteLabel(token, command)
     if locale=="deDE" and laughter[token] then return laughter[token] end
-    return (command or token:lower()):gsub("^%l",string.upper)
+    local example=locale~="enUS" and ns.phrases[token]
+    if example and (not command or command=="" or command==token:lower()) then
+        return ns.capitalize(example[1])
+    end
+    local label=command or token:lower()
+    return ns.capitalize(label)
 end
 
 local favorites = {
@@ -242,5 +248,38 @@ local tabText=tabs[locale] or tabs.enUS
 ns.settingsTabs={tabText[1],ns.themeText[1],tabText[2]}
 BINDING_NAME_EMOTEWHEEL_SETTINGS=tabText[3]
 
--- Keep the existing saved theme key when upgrading from Dragonfire.
-ns.dragonName="Onyxia"
+
+-- Player fallback, chat label, distance option, explanation and localized theme name.
+local extra={
+    enUS={"Player","Chat","Close when the pointer moves away","Closes the wheel more than 80 UI pixels beyond the rim. Otherwise use the menu key or X."},
+    deDE={"Spieler","Chat","Rad bei größerem Mausabstand schließen","Das Rad schließt sich, wenn der Mauszeiger mehr als 80 UI-Pixel vom Rand entfernt ist. Sonst schließt du es mit der Menütaste oder dem X."},
+    frFR={"Joueur","Discussion","Fermer la roue quand le curseur s’éloigne","La roue se ferme à plus de 80 pixels d’interface du bord. Sinon, utilisez le raccourci ou la croix."},
+    esES={"Jugador","Chat","Cerrar la rueda al alejar el cursor","La rueda se cierra al alejar el cursor más de 80 píxeles de interfaz del borde. También puedes usar la tecla del menú o la X."},
+    itIT={"Giocatore","Chat","Chiudi la ruota quando il cursore si allontana","La ruota si chiude oltre 80 pixel dell’interfaccia dal bordo. Altrimenti usa il tasto del menu o la X."},
+    ptBR={"Jogador","Bate-papo","Fechar a roda ao afastar o cursor","A roda fecha quando o cursor se afasta mais de 80 pixels da interface além da borda. Caso contrário, use a tecla do menu ou o X."},
+    ruRU={"Игрок","Чат","Закрывать колесо при отведении курсора","Колесо закрывается, если курсор отходит от края более чем на 80 пикселей интерфейса. Также можно нажать клавишу меню или крестик.","Ониксия"},
+    koKR={"플레이어","대화","마우스를 멀리 옮기면 휠 닫기","커서가 휠 가장자리에서 UI 기준 80픽셀 넘게 벗어나면 휠이 닫힙니다. 메뉴 단축키나 X로도 닫을 수 있습니다.","오닉시아"},
+    zhCN={"玩家","聊天","鼠标远离时关闭轮盘","鼠标移到轮盘边缘外超过80个界面像素时自动关闭。也可按菜单快捷键或点击X关闭。","奥妮克希亚"},
+    zhTW={"玩家","聊天","游標移遠時關閉輪盤","游標移到輪盤邊緣外超過80個介面像素時自動關閉。也可按選單快速鍵或點擊X關閉。","奧妮克希亞"},
+}
+local e=extra[locale] or extra.enUS
+ns.playerLabel,ns.chatLabel=e[1],e[2]
+ns.closeText={e[3],e[4]}
+ns.dragonName=e[5] or "Onyxia"
+
+-- Lua 5.1's string.lower handles only ASCII on some clients.
+local upper="ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝŸŒŠŽẞАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"
+local lower="àáâãäåæçèéêëìíîïñòóôõöùúûüýÿœšžßабвгдеёжзийклмнопрстуфхцчшщъыьэюя"
+local utf8char="[\194-\244][\128-\191]+"
+local down,up={},{}
+local nextLower=lower:gmatch(utf8char)
+for c in upper:gmatch(utf8char) do
+    local small=nextLower()
+    down[c],up[small]=small,c
+end
+function ns.fold(s)
+    return (s:lower():gsub(utf8char,down))
+end
+function ns.capitalize(s)
+    return (s:gsub("^%l",string.upper):gsub("^"..utf8char,up))
+end

@@ -8,7 +8,7 @@ local function commands()
         local token = _G[prefix.."TOKEN"]
         if token and token ~= "UNUSED" and token ~= "" then
             local cmd = _G[prefix.."CMD1"]
-            found[token] = cmd and cmd:gsub("^/", "") or found[token] or token:lower()
+            found[token] = cmd and cmd:gsub("^/", "") or found[token] or ""
         end
     end
     return found
@@ -36,7 +36,7 @@ function ns.build()
         if category == ns.catalog[#ns.catalog] and next(known) then
             local extras = {}
             for token,label in pairs(known) do
-                extras[#extras+1] = {token=token, label=label, icon=category.icon}
+                extras[#extras+1] = {token=token, label=label~="" and label or token:lower(), icon=category.icon}
             end
             table.sort(extras, function(a,b) return a.token < b.token end)
             local page = groups

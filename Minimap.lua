@@ -10,7 +10,9 @@ ns.onTheme(function()
 end)
 
 local function tooltip(t, onMap)
-    t:AddLine("EmoteWheel",1,.82,.3)
+    if ns.originalTheme() then t:AddLine("EmoteWheel",.38,1,.90)
+    elseif ns.dragonTheme() then t:AddLine("EmoteWheel",.85,.68,1)
+    else t:AddLine("EmoteWheel",1,.82,.3) end
     t:AddLine(onMap and ns.L[5] or ns.mapText[2],1,1,1)
     t:AddLine(ns.L[6],.85,.8,.68)
 end
@@ -30,7 +32,7 @@ function ns.toggleMap()
 end
 
 local function click(_,key)
-    GameTooltip:Hide()
+    ns.tip:Hide()
     if key=="RightButton" then ns.toggleSettings() else EmoteWheel_Toggle() end
 end
 
@@ -90,13 +92,13 @@ local function init()
     button:RegisterForDrag("LeftButton")
     button:SetScript("OnClick",click)
     button:SetScript("OnEnter",function(self)
-        GameTooltip:SetOwner(self,"ANCHOR_LEFT")
-        tooltip(GameTooltip,true)
-        GameTooltip:Show()
+        ns.tip:SetOwner(self,"ANCHOR_LEFT")
+        tooltip(ns.tip,true)
+        ns.tip:Show()
     end)
-    button:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    button:SetScript("OnLeave",function() ns.tip:Hide() end)
     button:SetScript("OnDragStart",function(self)
-        GameTooltip:Hide()
+        ns.tip:Hide()
         self:SetScript("OnUpdate",drag)
     end)
     button:SetScript("OnDragStop",function(self) self:SetScript("OnUpdate",nil) end)
