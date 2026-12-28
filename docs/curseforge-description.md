@@ -6,7 +6,7 @@ Open a radial menu with a keybind, pick a category and click an emote. The wheel
 - Shift-click an emote to pin it. Drag your eight favorite shortcuts into the order you want.
 - Hover over an emote for an approximate chat preview in German or English.
 - A speaker icon marks known in-game voice effects. Optional extra effects play locally and can be previewed, muted or adjusted.
-- Choose Onyxia, WoW or Original. Resize, move and lock the wheel, or have it open at the cursor.
+- Choose Onyxia, WoW or Original, each with a complete set of 227 icons. Resize, move and lock the wheel, or have it open at the cursor.
 
 ## Getting started
 

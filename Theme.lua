@@ -23,7 +23,7 @@ function ns.applyTheme()
     for _,apply in ipairs(listeners) do apply(original) end
 end
 
-local dragonArt={Wheel=true,Icon=true,List=true,Close=true,Settings=true,Resize=true,Radial=true,Emotes=true,Hub=true,Ember=true}
+local dragonArt={Speaker=true,Wheel=true,Icon=true,List=true,Close=true,Settings=true,Resize=true,Radial=true,Emotes=true,Hub=true,Ember=true}
 function ns.art(file)
     if ns.dragonTheme() and dragonArt[file] then return media.."Onyxia\\"..file..".tga" end
     if file=="Emotes" then

@@ -1,5 +1,10 @@
 # EmoteWheel
 
+## 0.24.1
+
+- Complete all three icon sets with 136 additional themed symbols per design, including gestures, animals, objects, categories and the favorites star.
+- Add a dedicated Onyxia voice indicator.
+
 ## 0.24.0
 
 - Onyxia replaces Dragonfire with an amethyst ring, a winged crystal and matching panels. Existing theme choices and favorites are preserved.

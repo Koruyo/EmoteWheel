@@ -1092,6 +1092,7 @@ lock:OnClick()
 for i=1,2 do
     switch("Onyxia","dragon")
     assert(ns.dragonTheme() and ns.art("Wheel"):find("Onyxia",1,true))
+    assert(ns.art("Speaker"):find("Onyxia",1,true))
     disk:OnUpdate(.016)
     combat=true
     disk:OnEvent("PLAYER_REGEN_DISABLED")

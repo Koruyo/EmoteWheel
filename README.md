@@ -16,7 +16,9 @@ Beim Wechsel bleiben Suchbegriff und Seite erhalten. Das Fenster merkt sich den 
 
 Unter **Einstellungen → Design** wechselst du zwischen **Onyxia** (Standard ohne gespeicherte Wahl), **WoW** und **Original** (blau und türkis aus Version 0.18.0). Die Vorschau zeigt das gewählte Design beim Anklicken. Die Wahl gilt accountweit und wird ohne Neuladen auf Rad, Liste, Einstellungen und Minimap-Symbol angewendet.
 
-Onyxia ersetzt Drachenglut und übernimmt die bisherige Auswahl. Alle drei Designs haben jeweils 91 eigene Gesichtsmotive. Die Symbole wechseln auch in den Favoriten, der Liste und den Soundeinstellungen. Das Leuchten und die Funken am Rad pausieren im Kampf.
+Onyxia ersetzt Drachenglut und übernimmt die bisherige Auswahl. Jedes Design hat 227 passende Symbole mit 91 Gesichtsmotiven und 136 weiteren Grafiken für Gesten, Tiere, Gegenstände und Kategorien. Die Symbole wechseln auch in den Favoriten, der Liste und den Soundeinstellungen. Das Leuchten und die Funken am Rad pausieren im Kampf.
+
+![Symbolvergleich von oben nach unten für Onyxia, WoW und Original](IconPreview.png)
 
 Im WoW-Design nutzen Liste und Einstellungen die Dialograhmen und Titelleisten des WoW-Clients. Das Rad hat einen genieteten Metallrand, rote Schaltflächen und eine goldene Markierung für die aktuelle Auswahl.
 
