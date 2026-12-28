@@ -11,6 +11,7 @@ files=[toc,Path('Bindings.xml'),Path('LICENSE')]
 files.extend(Path(line) for line in data.splitlines() if line.endswith('.lua'))
 files.extend(sorted(Path('Media').glob('*.png')))
 files.append(Path('Media/Noto-LICENSE.txt'))
+files.extend(sorted(Path('Media/Sounds').glob('*.ogg')))
 with ZipFile(f'EmoteWheel-{version}.zip','w',ZIP_DEFLATED) as package:
     for file in files:
         package.write(file,'EmoteWheel/'+str(file))

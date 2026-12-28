@@ -192,7 +192,8 @@ end
 
 local function perform(item)
     local send=C_ChatInfo and C_ChatInfo.PerformEmote or DoEmote
-    send(item.token)
+    local restricted=send(item.token)
+    if not restricted then ns.playEffect(item.token) end
 end
 
 -- Check again on release so a fast drag between two frames is never a click.
@@ -290,6 +291,7 @@ function EmoteWheel_Toggle()
     if wheel:IsShown() then return end
     if not root then
         root=ns.build()
+        ns.initSounds()
         EmoteWheelDB.favorites=EmoteWheelDB.favorites or {}
         pins,favorites,togglePin,movePin=ns.favorites(root,EmoteWheelDB.favorites)
     end
@@ -312,5 +314,13 @@ end
 SLASH_EMOTEWHEEL1="/ew"
 SLASH_EMOTEWHEEL2="/emotewheel"
 SlashCmdList.EMOTEWHEEL=function(msg)
-    if msg:lower()=="map" then ns.toggleMap() else EmoteWheel_Toggle() end
+    local cmd=msg:lower()
+    if cmd=="map" then
+        ns.toggleMap()
+    elseif cmd=="sound" then
+        EmoteWheelDB.muteEffects=not EmoteWheelDB.muteEffects
+        print("EmoteWheel • "..(SOUND_EFFECTS or "SFX").." • "..(EmoteWheelDB.muteEffects and (OFF or "Off") or (ON or "On")))
+    else
+        EmoteWheel_Toggle()
+    end
 end

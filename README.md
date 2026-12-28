@@ -25,6 +25,12 @@ Mit **Umschalt + Linksklick** auf ein Emote heftest du es an den nächsten freie
 - **Klick auf den Stern in der Mitte** öffnet alle Favoriten mit Namen. Der Stern erscheint ab dem ersten Favoriten.
 - Bei vollem Innenring entfernst du zuerst einen Favoriten. Die übrigen bleiben an ihrem Platz.
 
+## Lokale Sounds
+
+Bei der Auswahl spielt EmoteWheel für stumme Emotes kurze Effekte über den WoW-Kanal für Soundeffekte ab. Nur du hörst diese Zusatzsounds. **`/ew sound`** schaltet sie accountweit aus oder wieder ein. WoW-eigene Geräusche bleiben unverändert.
+
+52 Effekte werden von verwandten Gesten gemeinsam genutzt. Die Zuordnung berücksichtigt die Sprachliste des Clients, das Volk deines Charakters und bekannte vertonte Animationen. Grundlage sind [EmotesTextSound](https://wago.tools/db2/EmotesTextSound?build=1.60.1.71619) und [EmotesText](https://wago.tools/db2/EmotesText?build=1.60.1.71619). Das Addon prüft keine laufende Tonausgabe. Je nach Client und Animation kann ein Ton fehlen oder doppelt erklingen. Unbekannte Emotes erhalten keinen Zusatzsound.
+
 ## Emotes und Sprachen
 
 251 Emotes in 8 Kategorien und 36 Untergruppen. Der Client bestimmt anhand seiner Emote-Kennungen, welche Einträge erscheinen. Zusätzliche Kennungen landen unter **Aktionen → Weitere**. Fehlen die Kennungen vollständig, verwendet das Addon den eingebauten Katalog. Freitext über /me ist kein vordefiniertes Emote.

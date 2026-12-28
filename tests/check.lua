@@ -70,6 +70,18 @@ local shift,full=false,false
 function IsShiftKeyDown() return shift end
 GameTooltip=CreateFrame()
 UIErrorsFrame={AddMessage=function(_,message) full=message==ns.favText[4] end}
+load("Sounds")
+local played,stopped,race=nil,nil,1
+function UnitRace() return "Human","Human",race end
+function PlaySoundFile(file,channel)
+    assert(channel=="SFX")
+    played=file:match("([a-z]+)%.ogg$")
+    local f=assert(io.open("Media/Sounds/"..played..".ogg","rb"))
+    assert(f:read(4)=="OggS")
+    f:close()
+    return true,42
+end
+function StopSound(handle) assert(handle==42) stopped=true end
 load("Wheel")
 load("Minimap")
 loader:OnEvent()
@@ -223,3 +235,52 @@ click(1,4)
 click(1,8)
 assert(performed=="LAUGH")
 print("OK: favorites, 8 shortcuts, full ring, stable positions, restore and last removal")
+
+performed=nil
+played=nil
+click(2,8)
+assert(played=="shine")
+played,stopped,performed=nil,nil,nil
+click(1,8)
+assert(stopped and not played and performed=="LAUGH" and wheel:IsShown())
+SlashCmdList.EMOTEWHEEL("sound")
+performed=nil
+click(2,8)
+assert(not played and performed=="SMILE")
+SlashCmdList.EMOTEWHEEL("sound")
+local files,total={},0
+for token in pairs(seen) do
+    played=nil
+    ns.playEffect(token)
+    if played then
+        total=total+1
+        files[played]=true
+    end
+end
+local fileCount=0
+for _ in pairs(files) do fileCount=fileCount+1 end
+print("Local effects:",total,"Native:",count-total,"Files:",fileCount)
+assert(fileCount==52 and total==209)
+for _,token in ipairs({"HELLO","CRY","LAUGH","HELPME","UNKNOWN"}) do
+    played=nil
+    ns.playEffect(token)
+    assert(not played)
+end
+ns.playEffect("MOO")
+assert(played=="moo")
+race=6
+TextEmoteSpeechList={"SMILE"}
+ns.initSounds()
+played=nil
+ns.playEffect("MOO")
+ns.playEffect("SMILE")
+assert(not played)
+race=95
+ns.initSounds()
+ns.playEffect("APPLAUD")
+ns.playEffect("WHOA")
+assert(not played)
+print("OK: local SFX, mute, voiced tokens, race-specific sounds")
+C_ChatInfo={PerformEmote=function() return true end}
+click(4,8)
+assert(not played)
