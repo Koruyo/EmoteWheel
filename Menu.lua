@@ -55,3 +55,46 @@ function ns.build()
     end
     return root
 end
+
+-- Keep absolute slot numbers so removing a favorite never moves the others.
+function ns.favorites(root, saved)
+    local byToken, slots, page = {}, {}, {}
+    local function collect(items)
+        for _,item in ipairs(items) do
+            if item.children then collect(item.children) else byToken[item.token]=item end
+        end
+    end
+    collect(root)
+    for i=1,8 do
+        local item=byToken[saved[i]]
+        if item and not item.pin then
+            slots[i]=item
+            item.pin=i
+        else
+            saved[i]=nil
+        end
+    end
+
+    local function refresh()
+        for i=#page,1,-1 do page[i]=nil end
+        for i=1,8 do
+            if slots[i] then page[#page+1]=slots[i] end
+        end
+    end
+    refresh()
+
+    local function toggle(item)
+        if item.pin then
+            slots[item.pin],saved[item.pin]=nil,nil
+            item.pin=nil
+        else
+            if #page==8 then return false end
+            local i=1
+            while slots[i] do i=i+1 end
+            slots[i],saved[i],item.pin=item,item.token,i
+        end
+        refresh()
+        return true
+    end
+    return slots,page,toggle
+end

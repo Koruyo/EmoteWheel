@@ -23,16 +23,70 @@ local center = disk:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
 center:SetPoint("CENTER",0,-20)
 local slots, history = {}, {}
 local root, current, hover
+local pins, favorites, togglePin
+local shortcuts = {}
+local function glyph(t, id)
+    local u,v=id%16/16,math.floor(id/16)/16
+    t:SetTexCoord(u,u+1/16,v,v+1/16)
+end
+local function star(size)
+    local t=texture("OVERLAY","Emotes",size)
+    glyph(t,87) -- glowing star from AWE
+    return t
+end
+local hub=star(36)
 for i=1,8 do
     local label = disk:CreateFontString(nil,"OVERLAY","GameFontHighlight")
     label:SetWidth(102)
     label:SetMaxLines(2)
-    slots[i] = {bg=texture("BORDER",nil,440), icon=texture("ARTWORK","Emotes",47), label=label}
+    slots[i] = {bg=texture("BORDER",nil,440), icon=texture("ARTWORK","Emotes",47), label=label, badge=star(19)}
+    local a=(i-1)*math.pi/4
+    local t=texture("ARTWORK","Emotes",32)
+    t:SetPoint("CENTER",52*math.sin(a),52*math.cos(a))
+    shortcuts[i]=t
+end
+
+-- Outer sectors use 1..8, inner shortcuts use 9..16.
+local function entry(index)
+    if index>8 then return pins[index-8] end
+    return current[index]
+end
+
+local function hideTip()
+    if GameTooltip:IsOwned(disk) then GameTooltip:Hide() end
+end
+wheel:SetScript("OnHide",hideTip)
+
+local function hint(index)
+    hideTip()
+    local item=entry(index)
+    local title,info
+    if item and item.token then
+        title=item.label
+        info=ns.favText[item.pin and 3 or 2]
+    elseif current==root and index==0 then
+        title=ns.favText[1].." ("..#favorites.."/8)"
+        info=ns.favText[#favorites==8 and 4 or 2]
+    else
+        return
+    end
+    local x=disk:GetCenter()
+    GameTooltip:SetOwner(disk,x*disk:GetScale()>UIParent:GetWidth()/2 and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
+    GameTooltip:AddLine(title,1,.82,.36)
+    GameTooltip:AddLine(info,1,1,1,true)
+    GameTooltip:Show()
 end
 
 local function selectSlot(index)
     if hover==index then return end
     hover=index
+    hint(index)
+    if current==root then
+        for i,t in ipairs(shortcuts) do
+            local size=index==8+i and 38 or 32
+            t:SetSize(size,size)
+        end
+    end
     for i=1,#current do
         local s=slots[i]
         if i==index then
@@ -50,19 +104,28 @@ end
 
 local function showPage(page)
     current=page
+    local home=page==root
+    hub:SetShown(home and #favorites>0)
+    center:SetShown(not home or #favorites==0)
+    logo:SetShown(not home or #favorites==0)
+    for i,t in ipairs(shortcuts) do
+        t:SetShown(home and pins[i]~=nil)
+        if pins[i] then glyph(t,pins[i].icon) end
+    end
     center:SetText(#history>0 and ns.L[2] or ns.L[3])
     for i,s in ipairs(slots) do
         local item=page[i]
         s.bg:SetShown(item~=nil)
         s.icon:SetShown(item~=nil)
         s.label:SetShown(item~=nil)
+        s.badge:SetShown(item~=nil and item.pin~=nil and page~=favorites)
         if item then
             local angle = (i-1)*2*math.pi/#page
             local x,y = 136*math.sin(angle),136*math.cos(angle)
             s.bg:SetTexture(media.."Sector"..math.max(2,#page)..".png")
             s.bg:SetRotation(-angle)
-            local u,v = item.icon%16/16,math.floor(item.icon/16)/16
-            s.icon:SetTexCoord(u,u+1/16,v,v+1/16)
+            glyph(s.icon,item.icon)
+            s.badge:SetPoint("CENTER",x+21,y+26)
             s.icon:ClearAllPoints()
             s.icon:SetPoint("CENTER",x,y+10)
             s.label:ClearAllPoints()
@@ -86,7 +149,14 @@ local function hit()
     if not cx then return -1 end
     x,y=x/disk:GetScale()-cx,y/disk:GetScale()-cy
     local r=x*x+y*y
-    if r<75*75 then return 0 end
+    if r<75*75 then
+        if current==root and r>=32*32 and r<=71*71 then
+            local slot=math.floor(math.atan2(x,y)*4/math.pi+.5)%8+1
+            if pins[slot] then return 8+slot end
+            if #favorites>0 then return -1 end
+        end
+        return 0
+    end
     if r>200*200 then return -1 end
     local angle=math.atan2(x,y)
     if #current==1 and math.abs(angle)>math.pi/2 then return -1 end
@@ -96,13 +166,26 @@ end
 wheel:SetScript("OnUpdate",function() selectSlot(hit()) end)
 wheel:SetScript("OnMouseDown",function(_,button)
     local index=hit()
-    if button=="RightButton" or index==0 then
+    if button=="LeftButton" and index==0 and current==root and #favorites>0 then
+        history[1]=root
+        showPage(favorites)
+    elseif button=="RightButton" or index==0 then
         if #history==0 then wheel:Hide() else showPage(table.remove(history)) end
     elseif index<0 then
         wheel:Hide()
     elseif button=="LeftButton" then
-        local item=current[index]
-        if item.children then
+        local item=entry(index)
+        if item.token and IsShiftKeyDown() then
+            if not togglePin(item) then
+                UIErrorsFrame:AddMessage(ns.favText[4],1,.45,.2)
+                return
+            end
+            if current==favorites and #favorites==0 then
+                showPage(table.remove(history))
+            else
+                showPage(current)
+            end
+        elseif item.children then
             history[#history+1]=current
             showPage(item.children)
         else
@@ -115,7 +198,11 @@ end)
 
 function EmoteWheel_Toggle()
     if wheel:IsShown() then wheel:Hide() return end
-    root=root or ns.build()
+    if not root then
+        root=ns.build()
+        EmoteWheelDB.favorites=EmoteWheelDB.favorites or {}
+        pins,favorites,togglePin=ns.favorites(root,EmoteWheelDB.favorites)
+    end
     history={}
     local x,y=cursor()
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()

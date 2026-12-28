@@ -42,3 +42,17 @@ function ns.emoteLabel(token, command)
     if locale=="deDE" and laughter[token] then return laughter[token] end
     return (command or token:lower()):gsub("^%l",string.upper)
 end
+
+local favorites = {
+    enUS={"Favorites","Shift-click an emote to pin it","Shift-click to unpin","All 8 slots are full. Unpin an emote first."},
+    deDE={"Favoriten","Umschalt + Klick auf ein Emote zum Anheften","Umschalt + Klick zum Entfernen","Alle 8 Plätze sind belegt. Entferne zuerst einen Favoriten."},
+    frFR={"Favoris","Maj + clic sur une émote pour l’épingler","Maj + clic pour retirer","8 favoris sur 8. Retirez d’abord une émote."},
+    esES={"Favoritos","Mayús + clic en un gesto para fijarlo","Mayús + clic para quitar","8 de 8. Quita un favorito primero."},
+    itIT={"Preferiti","Maiusc + clic su un gesto per aggiungerlo","Maiusc + clic per rimuovere","8 su 8. Rimuovi prima un preferito."},
+    ptBR={"Favoritos","Shift + clique em um gesto para fixar","Shift + clique para remover","8 de 8. Remova um favorito primeiro."},
+    ruRU={"Избранное","Shift + щелчок по эмоции для добавления","Shift + щелчок для удаления","Заняты все 8 мест. Сначала удалите эмоцию."},
+    koKR={"즐겨찾기","Shift + 클릭으로 감정표현 추가","Shift + 클릭으로 제거","8칸이 모두 찼습니다. 먼저 하나를 제거하세요."},
+    zhCN={"收藏","Shift + 点击表情即可收藏","Shift + 点击取消收藏","8个位置已满，请先取消一个收藏。"},
+    zhTW={"收藏","Shift + 點擊表情即可收藏","Shift + 點擊取消收藏","8個位置已滿，請先取消一個收藏。"},
+}
+ns.favText = favorites[locale] or favorites.enUS

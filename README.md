@@ -14,6 +14,14 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 Das Minimap-Symbol lässt sich ziehen und mit Rechtsklick ausblenden. `/ew map` schaltet es wieder ein. Die Position wird accountweit gespeichert. LibDataBroker und LibDBIcon sind optional.
 
+## Favoriten
+
+Mit **Umschalt + Linksklick** auf ein Emote heftest du es an den nächsten freien Platz im Innenring. Ein Stern am Emote zeigt dir die Auswahl. Derselbe Klick entfernt es wieder. Die acht Plätze gelten accountweit und behalten ihre Position.
+
+- **Klick auf ein Symbol im Innenring** führt das Emote sofort aus.
+- **Klick auf den Stern in der Mitte** öffnet alle Favoriten mit Namen. Der Stern erscheint ab dem ersten Favoriten.
+- Bei vollem Innenring entfernst du zuerst einen Favoriten. Die übrigen bleiben an ihrem Platz.
+
 ## Emotes und Sprachen
 
 251 Emotes in 8 Kategorien und 36 Untergruppen. Der Client bestimmt anhand seiner Emote-Kennungen, welche Einträge erscheinen. Zusätzliche Kennungen landen unter **Aktionen → Weitere**. Fehlen die Kennungen vollständig, verwendet das Addon den eingebauten Katalog. Freitext über /me ist kein vordefiniertes Emote.

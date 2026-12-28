@@ -14,8 +14,17 @@ def put(img,x,y):
 def draw(x,title,items,active):
     label(x,39,title,21,'#ffda88')
     put(art('Wheel',440),x,298)
-    put(art('Icon',41),x,288)
-    label(x,318,'Schließen' if x==230 else 'Zurück',11,'#ffda88')
+    if x==230:
+        def symbol(token,size,xx,yy):
+            icon=int(re.search('token="'+token+'", icon=([0-9]+)',src)[1])
+            u,v=(icon%16)*64,(icon//16)*64
+            put(atlas.crop((u,v,u+64,v+64)).resize((size,size),Image.Resampling.LANCZOS),xx,yy)
+        symbol('AWE',36,x,298)
+        for i,token in enumerate('LAUGH WAVE LOVE DANCE SALUTE CRY HUG SMILE'.split()):
+            symbol(token,32,x+52*sin(i*pi/4),298-52*cos(i*pi/4))
+    else:
+        put(art('Icon',41),x,288)
+        label(x,318,'Zurück',11,'#ffda88')
     for i,(icon,name) in enumerate(items):
         a=i*2*pi/len(items)
         bg=art('Sector'+str(len(items)),440).rotate(-i*360/len(items),Image.Resampling.BICUBIC)

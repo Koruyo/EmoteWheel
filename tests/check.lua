@@ -20,7 +20,7 @@ for _,locale in ipairs({"enUS","deDE","frFR","itIT","esES","esMX","ptBR","ruRU",
     lang=locale
     load("Locales")
     local root=ns.build()
-    assert(#root==8 and #ns.L==6)
+    assert(#root==8 and #ns.L==6 and #ns.favText==4)
     assert(root[8].children[6].label~="Habits" or lang=="enUS")
 end
 lang="deDE"
@@ -66,15 +66,20 @@ methods.CreateFontString=methods.CreateTexture
 UIParent,Minimap,UISpecialFrames,SlashCmdList=CreateFrame(),CreateFrame(),{},{}
 function GetCursorPosition() return x,y end
 function DoEmote(token) assert(not performed) performed=token end
+local shift,full=false,false
+function IsShiftKeyDown() return shift end
+GameTooltip=CreateFrame()
+UIErrorsFrame={AddMessage=function(_,message) full=message==ns.favText[4] end}
 load("Wheel")
 load("Minimap")
 loader:OnEvent()
 SlashCmdList.EMOTEWHEEL("map")
 assert(EmoteWheelDB.hide)
 local wheel=EmoteWheelFrame
-local function click(i,n)
+local function click(i,n,r)
+    r=r or 136
     local a=2*math.pi*(i-1)/n
-    x,y=disk.x+136*math.sin(a),disk.y+136*math.cos(a)
+    x,y=disk.x+r*math.sin(a),disk.y+r*math.cos(a)
     wheel:OnUpdate()
     wheel:OnMouseDown("LeftButton")
 end
@@ -99,3 +104,50 @@ x,y=disk.x,disk.y
 wheel:OnMouseDown("LeftButton")
 assert(not wheel:IsShown())
 print("OK: 251 emotes, 11 locales, paging, minimap, edge clamping and navigation")
+
+local laughs=root[2].children[1].children
+performed=nil
+EmoteWheel_Toggle()
+click(2,8)
+click(1,4)
+shift=true
+for i=1,8 do
+    click(i,8)
+    assert(EmoteWheelDB.favorites[i]==laughs[i].token and not performed)
+end
+wheel:OnMouseDown("RightButton")
+click(2,4)
+click(1,8)
+assert(full and not performed and wheel:IsShown())
+shift=false
+EmoteWheel_Toggle()
+for i=1,8 do
+    performed=nil
+    EmoteWheel_Toggle()
+    click(i,8,52)
+    assert(performed==laughs[i].token and not wheel:IsShown())
+end
+EmoteWheel_Toggle()
+shift=true
+click(2,8,52)
+local saved=EmoteWheelDB.favorites
+assert(not saved[2] and saved[3]==laughs[3].token)
+local restored,page=ns.favorites(ns.build(),saved)
+assert(#page==7 and not restored[2] and restored[3].pin==3)
+shift=false
+performed=nil
+click(1,1,0)
+click(2,7)
+assert(performed==laughs[3].token)
+EmoteWheel_Toggle()
+click(1,1,0)
+shift=true
+for n=7,1,-1 do click(1,n) end
+assert(next(saved)==nil and wheel:IsShown())
+shift=false
+performed=nil
+click(2,8)
+click(1,4)
+click(1,8)
+assert(performed=="LAUGH")
+print("OK: favorites, 8 shortcuts, full ring, stable positions, restore and last removal")
