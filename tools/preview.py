@@ -14,6 +14,8 @@ def put(img,x,y):
 def draw(x,title,items,active):
     label(x,39,title,21,'#ffda88')
     put(art('Wheel',440),x,298)
+    put(art('List',32),x-174,124)
+    put(art('Close',32),x+174,124)
     if x==230:
         def symbol(token,size,xx,yy):
             icon=int(re.search('token="'+token+'", icon=([0-9]+)',src)[1])

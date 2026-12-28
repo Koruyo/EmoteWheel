@@ -147,12 +147,19 @@ function ns.viewButton(parent,name,icon,title,action)
 end
 
 local listButton=ns.viewButton(disk,"EmoteWheelListButton","List",ns.listText[1],function() ns.toggleList() end)
-listButton:SetPoint("CENTER",0,-192)
+local closeButton=ns.viewButton(disk,"EmoteWheelCloseButton","Close",ns.L[3],function() wheel:Hide() end)
+-- Both corners stay inside the 80 UI-pixel exit margin even at 160%.
+listButton:SetSize(32,32)
+closeButton:SetSize(32,32)
+listButton:SetPoint("CENTER",-174,174)
+closeButton:SetPoint("CENTER",174,174)
 
 local function showPage(page)
     current=page
     local home=page==root
-    listButton:SetShown(home and disk:GetParent()==wheel)
+    local interactive=disk:GetParent()==wheel
+    listButton:SetShown(interactive)
+    closeButton:SetShown(interactive)
     hub:SetShown(home and #favorites>0)
     center:SetShown(not home)
     logo:SetShown(not home or #favorites==0)

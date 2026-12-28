@@ -80,12 +80,17 @@ for r in (64,102):
     d.arc((108-r,128-r,108+r,128+r),-41,41,fill='#66ffde',width=19)
 speaker.resize((64,64),Image.Resampling.LANCZOS).save('Media/Speaker.png')
 
-# Paired controls for switching between the two views.
-for name in ('List','Radial'):
+# View and close controls.
+for name in ('List','Radial','Close'):
     im=Image.new('RGBA',(256,256))
     d=ImageDraw.Draw(im)
     d.ellipse((4,4,251,251),fill='#0c192c',outline='#edbd70',width=11)
-    if name=='List':
+    if name=='Close':
+        for y in (78,178):
+            d.line((78,y,178,256-y),fill='#ffefc6',width=25)
+            for x,cy in ((78,y),(178,256-y)):
+                d.ellipse((x-12,cy-12,x+12,cy+12),fill='#ffefc6')
+    elif name=='List':
         for y in (80,128,176):
             d.ellipse((50,y-11,72,y+11),fill='#5aefda')
             d.rounded_rectangle((90,y-9,202,y+9),radius=8,fill='#ffefc6')

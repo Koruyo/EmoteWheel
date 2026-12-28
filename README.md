@@ -12,7 +12,7 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 **Linksklick** führt ein Emote aus. Das Rad bleibt auf derselben Seite offen, auch bei Favoriten. Im Untermenü führt ein **Rechtsklick im Rad** oder ein Klick auf die Mitte eine Ebene zurück.
 
-**Schließen** kannst du das Rad mit einem Rechtsklick außerhalb oder indem du die Maus mehr als 80 UI-Pixel über den Rand hinausbewegst. Beim Verschieben eines Favoriten ist das automatische Schließen pausiert.
+**Schließen** kannst du das Rad auf jeder Ebene mit dem **X rechts oben**. Auch ein Rechtsklick außerhalb oder eine Mausbewegung mehr als 80 UI-Pixel über den Rand hinaus schließt das Rad. Beim Verschieben eines Favoriten ist das automatische Schließen pausiert.
 
 ## Minimap und Broker-Leisten
 
@@ -22,7 +22,7 @@ In Titan Panel, ChocolateBar, Bazooka oder EllesmereUI DataBars kannst du **Emot
 
 ## Listenansicht
 
-Das **Listensymbol unten im Hauptrad** oder `/ew list` öffnet die Übersicht. Das **Radsymbol links oben** oder `/ew wheel` bringt dich zurück. Die Live-Vorschau in den Einstellungen ändert deine Auswahl nicht. Mit Mausrad oder Pfeilen blätterst du durch die Treffer.
+Das **Listensymbol links oben neben dem Rad** oder `/ew list` öffnet die Übersicht. Das **Radsymbol links oben** oder `/ew wheel` bringt dich zurück. Die Live-Vorschau in den Einstellungen ändert deine Auswahl nicht. Mit Mausrad oder Pfeilen blätterst du durch die Treffer.
 
 Die Liste merkt sich Suchtext, Kategorie, Untergruppe, Favoritenfilter, WoW-Ton und Seite accountweit. Wenn die gespeicherte Seite wegfällt, öffnet sich die letzte verfügbare Seite. Nach einer Filteränderung beginnt die Liste wieder auf Seite 1.
 

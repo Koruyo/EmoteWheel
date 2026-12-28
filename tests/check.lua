@@ -63,7 +63,11 @@ local methods={
     SetParent=function(self,parent) self.parent=parent end,
     SetScale=function(self,s) self.scale=s end,
     GetScale=function(self) return self.scale end,
-    SetPoint=function(self,_,_,_,a,b) self.x,self.y=a,b end,
+    SetSize=function(self,w,h) self.width,self.height=w,h end,
+    SetPoint=function(self,_,relative,anchor,a,b)
+        if type(relative)=="number" then a,b=relative,anchor end
+        self.x,self.y=a,b
+    end,
     GetCenter=function(self) return self.x,self.y end,
     GetWidth=function() return 1280 end, GetHeight=function() return 720 end,
 }
@@ -544,7 +548,7 @@ panel:Show()
 local opacity=EmoteWheelTransparency
 assert(ns.transparency()==0 and disk.alpha==1)
 opacity:OnEnter()
-assert(preview:IsShown() and not EmoteWheelListButton:IsShown())
+assert(preview:IsShown() and not EmoteWheelListButton:IsShown() and not EmoteWheelCloseButton:IsShown())
 opacity:OnMouseDown("LeftButton")
 opacity:OnLeave()
 for t=0,90,5 do
@@ -800,3 +804,34 @@ repeat
 until before==EmoteWheelDB.listState.page
 for token in pairs(seen) do assert(playedTokens[token],token) end
 print("OK: 251 list clicks, open dropdown, local sound, muted sound and favorite clicks")
+
+-- Both controls fit outside the ring, without triggering distance dismissal.
+local left,right=EmoteWheelListButton,EmoteWheelCloseButton
+assert(left.x<0 and right.x>0 and left.y==right.y and left.y>0)
+for level=60,160,5 do
+    EmoteWheelDB.wheelSize=level
+    x,y=0,720
+    ns.openWheel()
+    click(2,8)
+    click(1,4)
+    for _,control in ipairs({left,right}) do
+        assert(control:IsShown())
+        for _,dx in ipairs({-control.width/2,control.width/2}) do
+            for _,dy in ipairs({-control.height/2,control.height/2}) do
+                local cx,cy=control.x+dx,control.y+dy
+                assert(cx*cx+cy*cy>220*220)
+                x,y=(disk.x+cx)*disk.scale,(disk.y+cy)*disk.scale
+                assert(x>=0 and x<=1280 and y>=0 and y<=720)
+                wheel:OnUpdate()
+                assert(wheel:IsShown())
+            end
+        end
+    end
+    right:OnClick()
+    assert(not wheel:IsShown() and EmoteWheelDB.lastView=="wheel")
+end
+ns.openWheel()
+click(2,8)
+left:OnClick()
+assert(list:IsShown() and not wheel:IsShown() and EmoteWheelDB.lastView=="list")
+print("OK: outside list and close controls, all scales, nested menus and edge placement")
