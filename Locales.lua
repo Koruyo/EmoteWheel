@@ -163,3 +163,17 @@ local listText={
     zhTW={"清單","輪盤","搜尋表情","所有分類","所有群組","遊戲原聲","重設"},
 }
 ns.listText=listText[locale] or listText.enUS
+
+local mapText={
+    enUS={"Minimap icon","Left click to open","Show the minimap icon. Broker panels can still display EmoteWheel when it is hidden."},
+    deDE={"Minimap-Symbol","Linksklick öffnet das Menü","Zeigt das Minimap-Symbol an. In Broker-Leisten bleibt EmoteWheel auch ohne dieses Symbol verfügbar."},
+    frFR={"Icône minicarte","Clic gauche pour ouvrir","Affiche l’icône sur la minicarte sans modifier les barres de plugins."},
+    esES={"Icono minimapa","Clic izquierdo para abrir","Muestra el icono del minimapa sin cambiar las barras de plugins."},
+    itIT={"Icona minimappa","Clic sinistro per aprire","Mostra l’icona sulla minimappa senza modificare le barre dei plugin."},
+    ptBR={"Ícone no minimapa","Clique esquerdo para abrir","Mostra o ícone no minimapa sem alterar as barras de plugins."},
+    ruRU={"Значок миникарты","ЛКМ открывает меню","Показывает значок на миникарте, не меняя панели плагинов."},
+    koKR={"미니맵 아이콘","왼쪽 클릭으로 열기","미니맵 아이콘을 표시합니다. 브로커 패널에는 영향을 주지 않습니다."},
+    zhCN={"小地图图标","左键打开","显示小地图图标，不影响数据面板中的入口。"},
+    zhTW={"小地圖圖示","左鍵開啟","顯示小地圖圖示，不影響資料面板中的入口。"},
+}
+ns.mapText=mapText[locale] or mapText.enUS

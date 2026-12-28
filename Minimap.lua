@@ -1,21 +1,26 @@
 local name, ns = ...
 local icon = "Interface\\AddOns\\EmoteWheel\\Media\\Icon.png"
 local loader = CreateFrame("Frame")
-local db, button, library
+local db, button, library, launcher
 
-local function tooltip(t)
+local function tooltip(t, onMap)
     t:AddLine("EmoteWheel",1,.82,.3)
-    t:AddLine(ns.L[5],1,1,1)
+    t:AddLine(onMap and ns.L[5] or ns.mapText[2],1,1,1)
     t:AddLine(ns.L[6],.75,.85,.85)
 end
 
-function ns.toggleMap()
-    db.hide=not db.hide
+function ns.setMapShown(show)
+    db.hide=not show
     if library then
         if db.hide then library:Hide(name) else library:Show(name) end
     else
         button:SetShown(not db.hide)
     end
+    if ns.refreshSettings then ns.refreshSettings() end
+end
+
+function ns.toggleMap()
+    ns.setMapShown(db.hide==true)
 end
 
 local function click(_,key)
@@ -44,15 +49,25 @@ local function drag()
     end
 end
 
+-- Panels discover this launcher independently of the minimap visibility flag.
+local function registerLauncher()
+    if launcher then return end
+    local broker=LibStub and LibStub("LibDataBroker-1.1",true)
+    if not broker then return end
+    launcher=broker:NewDataObject(name,{
+        type="launcher",label=name,text=name,icon=icon,OnClick=click,
+        OnTooltipShow=function(t)
+            tooltip(t,library and t==_G.LibDBIconTooltip)
+        end,
+    })
+    loader:UnregisterEvent("ADDON_LOADED")
+end
+
 local function init()
     EmoteWheelDB=EmoteWheelDB or {}
     db=EmoteWheelDB
     db.minimapPos=db.minimapPos or 152
-    local broker=LibStub and LibStub("LibDataBroker-1.1",true)
-    if broker then
-        local launcher=broker:NewDataObject(name,{
-            type="launcher",label=name,icon=icon,OnClick=click,OnTooltipShow=tooltip,
-        })
+    if launcher then
         library=LibStub("LibDBIcon-1.0",true)
         if library then
             library:Register(name,launcher,db)
@@ -69,7 +84,7 @@ local function init()
     button:SetScript("OnClick",click)
     button:SetScript("OnEnter",function(self)
         GameTooltip:SetOwner(self,"ANCHOR_LEFT")
-        tooltip(GameTooltip)
+        tooltip(GameTooltip,true)
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave",function() GameTooltip:Hide() end)
@@ -82,4 +97,12 @@ local function init()
     button:SetShown(not db.hide)
 end
 loader:RegisterEvent("PLAYER_LOGIN")
-loader:SetScript("OnEvent",init)
+loader:RegisterEvent("ADDON_LOADED")
+loader:SetScript("OnEvent",function(self,event)
+    registerLauncher()
+    if event=="PLAYER_LOGIN" then
+        self:UnregisterEvent("PLAYER_LOGIN")
+        init()
+    end
+end)
+registerLauncher()

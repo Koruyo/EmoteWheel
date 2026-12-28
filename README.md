@@ -14,7 +14,11 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 **Schließen** kannst du das Rad mit einem Rechtsklick außerhalb oder indem du die Maus mehr als 80 UI-Pixel über den Rand hinausbewegst. Beim Verschieben eines Favoriten ist das automatische Schließen pausiert.
 
-Das Minimap-Symbol lässt sich ziehen. Rechtsklick öffnet die Einstellungen. `/ew map` blendet das Symbol aus oder wieder ein. Die Position wird accountweit gespeichert. LibDataBroker und LibDBIcon sind optional.
+## Minimap und Broker-Leisten
+
+Über **`/ew settings` → Minimap-Symbol** oder `/ew map` blendest du das Symbol ein und aus. Die Position und Sichtbarkeit werden accountweit gespeichert. Linksklick öffnet die letzte Ansicht, Rechtsklick die Einstellungen.
+
+In Titan Panel, ChocolateBar, Bazooka oder EllesmereUI DataBars kannst du **EmoteWheel** als LibDataBroker-Eintrag auswählen. Die Leiste verwaltet die Platzierung. Der Eintrag bleibt auch bei ausgeblendetem Minimap-Symbol verfügbar. LibDataBroker und LibDBIcon sind optional.
 
 ## Listenansicht
 

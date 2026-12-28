@@ -22,7 +22,7 @@ for _,locale in ipairs({"enUS","deDE","frFR","itIT","esES","esMX","ptBR","ruRU",
     local root=ns.build()
     local names=0
     for _ in pairs(ns.soundNames) do names=names+1 end
-    assert(names==52 and #ns.settingsText==5)
+    assert(names==52 and #ns.settingsText==5 and #ns.mapText==3)
     assert(#root==8 and #ns.L==6 and #ns.favText==4)
     assert(root[8].children[6].label~="Habits" or lang=="enUS")
 end
@@ -134,7 +134,8 @@ load("Settings")
 load("Wheel")
 load("List")
 load("Minimap")
-loader:OnEvent()
+local mapLoader=loader
+mapLoader:OnEvent("PLAYER_LOGIN")
 SlashCmdList.EMOTEWHEEL("map")
 assert(EmoteWheelDB.hide)
 local wheel=EmoteWheelFrame
@@ -705,3 +706,56 @@ byText("Zurücksetzen"):OnClick()
 state=reloadList()
 assert(state.page==1 and state.search=="" and not state.pinned and not state.voiced)
 print("OK: list filters, search, page, reload, missing groups, page clamping and reset")
+
+-- The minimap checkbox and slash command must stay in sync without a broker.
+ns.toggleSettings()
+local map=EmoteWheelShowMinimap
+assert(not map:GetChecked() and EmoteWheelDB.hide)
+map:SetChecked(true)
+map:OnClick()
+assert(EmoteWheelMinimapButton:IsShown() and not EmoteWheelDB.hide)
+SlashCmdList.EMOTEWHEEL("map")
+assert(not map:GetChecked() and not EmoteWheelMinimapButton:IsShown())
+panel:Hide()
+
+-- A panel can load after login, including while our own icon is hidden.
+local registrations=0
+local broker,icons={},{}
+function broker:NewDataObject(name,obj)
+    assert(name=="EmoteWheel")
+    self.launcher=obj
+    registrations=registrations+1
+    return obj
+end
+function icons:Register(name,obj,db)
+    assert(name=="EmoteWheel" and obj==broker.launcher and db==EmoteWheelDB)
+    self.visible=not db.hide
+end
+function icons:Hide(name) assert(name=="EmoteWheel") self.visible=false end
+function icons:Show(name) assert(name=="EmoteWheel") self.visible=true end
+function LibStub(name)
+    if name=="LibDataBroker-1.1" then return broker end
+    if name=="LibDBIcon-1.0" then return icons end
+end
+mapLoader:OnEvent("ADDON_LOADED","Panel")
+mapLoader:OnEvent("ADDON_LOADED","Other")
+local launcher=broker.launcher
+assert(registrations==1 and launcher.type=="launcher" and launcher.text=="EmoteWheel")
+assert(launcher.label=="EmoteWheel" and launcher.icon:find("Icon.png",1,true))
+launcher.OnClick(nil,"LeftButton")
+assert(list:IsShown())
+launcher.OnClick(nil,"RightButton")
+assert(panel:IsShown() and not list:IsShown())
+assert(not EmoteWheelMinimapButton:IsShown())
+-- Fresh startup with both libraries present.
+load("Minimap")
+loader:OnEvent("PLAYER_LOGIN")
+assert(registrations==2 and icons.visible==false)
+SlashCmdList.EMOTEWHEEL("map")
+assert(icons.visible and map:GetChecked())
+map:SetChecked(false)
+map:OnClick()
+assert(not icons.visible and EmoteWheelDB.hide)
+broker.launcher.OnClick(nil,"LeftButton")
+assert(list:IsShown() and not panel:IsShown())
+print("OK: minimap settings, slash sync, late panel, broker clicks and LibDBIcon")
