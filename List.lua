@@ -31,7 +31,10 @@ local function indexMenu(root)
         end
     end
     for _,category in ipairs(root) do collect(category.children,category) end
-    table.sort(entries,function(a,b) return a.item.label<b.item.label end)
+    table.sort(entries,function(a,b)
+        if a.item.label==b.item.label then return a.item.token<b.item.token end
+        return a.item.label<b.item.label
+    end)
     return entries
 end
 
@@ -64,6 +67,14 @@ local function box(parent,name)
     return f
 end
 
+-- Client-specific filtering changes positions, and translated labels can change.
+local function findByKey(items,key)
+    if not key then return end
+    for _,item in ipairs(items) do
+        if item.key==key then return item end
+    end
+end
+
 local function createList()
     local root=ns.emoteRoot()
     local all=indexMenu(root)
@@ -94,8 +105,13 @@ local function createList()
     search:SetScript("OnEnterPressed",function(self) self:ClearFocus() end)
 
     local rows,filtered={},{}
-    local category,group
-    local page,pages=1,1
+    local state=EmoteWheelDB.listState or {}
+    EmoteWheelDB.listState=state
+    local category=findByKey(root,state.category)
+    local group=category and findByKey(category.children,state.group)
+    local page,pages=math.max(1,math.floor(tonumber(state.page) or 1)),1
+    if (state.category and not category) or (state.group and not group) then page=1 end
+    search:SetText(state.search or "")
     local refresh
     local menu=box(frame)
     menu.options={}
@@ -140,6 +156,8 @@ local function createList()
     end
     local pinned=check("EmoteWheelListPinned",ns.favText[1],16)
     local voiced=check("EmoteWheelListVoiced",L[6],200)
+    pinned:SetChecked(state.pinned==true)
+    voiced:SetChecked(state.voiced==true)
     voiced:SetScript("OnEnter",function(self)
         GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
         GameTooltip:AddLine(ns.nativeHint,.4,1,.87)
@@ -221,19 +239,25 @@ local function createList()
 
     refresh=function(reset)
         menu:Hide()
-        local query=search:GetText():lower():gsub("^/","")
-        hint:SetShown(search:GetText()=="")
+        state.search=search:GetText()
+        state.category=category and category.key
+        state.group=group and group.key
+        state.pinned=not not pinned:GetChecked()
+        state.voiced=not not voiced:GetChecked()
+        local query=state.search:lower():gsub("^/","")
+        hint:SetShown(state.search=="")
         filtered={}
         for _,entry in ipairs(all) do
             if (not category or entry.category==category) and (not group or entry.group==group)
-                and (not pinned:GetChecked() or entry.item.pin)
-                and (not voiced:GetChecked() or ns.hasVoice(entry.item.token))
+                and (not state.pinned or entry.item.pin)
+                and (not state.voiced or ns.hasVoice(entry.item.token))
                 and entry.search:find(query,1,true) then
                 filtered[#filtered+1]=entry
             end
         end
         pages=math.max(1,math.ceil(#filtered/pageSize))
         page=reset and 1 or math.min(page,pages)
+        state.page=page
         cats:SetText((category and category.label or L[4]).."  +")
         groups:SetText((group and group.label or L[5]).."  +")
         groups:SetEnabled(category~=nil)
@@ -257,7 +281,9 @@ local function createList()
             end
         end
     end
-    search:SetScript("OnTextChanged",function() refresh(true) end)
+    search:SetScript("OnTextChanged",function()
+        if search:GetText()~=state.search then refresh(true) end
+    end)
     frame:SetScript("OnHide",function() search:ClearFocus() menu:Hide() GameTooltip:Hide() end)
     frame:SetScript("OnShow",function() refresh(false) end)
     return frame

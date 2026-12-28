@@ -30,7 +30,7 @@ function ns.build()
                 end
             end
             if #items > 0 then
-                groups[#groups+1] = {label=ns.title(group), icon=group.icon, children=items}
+                groups[#groups+1] = {key=group.en, label=ns.title(group), icon=group.icon, children=items}
             end
         end
         if category == ns.catalog[#ns.catalog] and next(known) then
@@ -43,14 +43,14 @@ function ns.build()
             for i,item in ipairs(extras) do
                 if i==1 or #page==7 and i<#extras then
                     local more = {}
-                    page[#page+1] = {label=ns.L[4], icon=category.icon, children=more}
+                    page[#page+1] = {key="More", label=ns.L[4], icon=category.icon, children=more}
                     page = more
                 end
                 page[#page+1] = item
             end
         end
         if #groups > 0 then
-            root[#root+1] = {label=ns.title(category), icon=category.icon, children=groups}
+            root[#root+1] = {key=category.en, label=ns.title(category), icon=category.icon, children=groups}
         end
     end
     return root

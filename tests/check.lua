@@ -652,3 +652,56 @@ EmoteWheelDB.lastView="invalid"
 actions.EMOTEWHEEL_TOGGLE()
 assert(wheel:IsShown() and EmoteWheelDB.lastView=="wheel")
 print("OK: last view, key binding, minimap, slash commands, preview isolation and fallback")
+
+-- Recreate the list from saved scalar values, without relying on the old controls.
+local function reloadList()
+    list:Hide()
+    local copy={}
+    for k,v in pairs(EmoteWheelDB.listState) do
+        assert(type(v)=="string" or type(v)=="number" or type(v)=="boolean")
+        copy[k]=v
+    end
+    EmoteWheelDB.listState=copy
+    load("List")
+    ns.openList()
+    list=EmoteWheelList
+    EmoteWheelListSearch:OnTextChanged()
+    return copy
+end
+ns.openList()
+assert(listRow().item.token=="LAUGH")
+listRow().pin:OnClick()
+EmoteWheelListVoiced:SetChecked(true)
+EmoteWheelListVoiced:OnClick()
+EmoteWheelListPinned:SetChecked(true)
+EmoteWheelListPinned:OnClick()
+local state=reloadList()
+assert(state.category=="Fun" and state.group=="Laughter")
+assert(EmoteWheelListVoiced:GetChecked() and EmoteWheelListPinned:GetChecked())
+assert(EmoteWheelListSearch:GetText()=="laugh" and listRow().item.token=="LAUGH")
+assert(byText("Spaß") and byText("Lachen"))
+byText("Zurücksetzen"):OnClick()
+assert(not state.category and not state.group and not state.pinned and not state.voiced)
+assert(state.search=="" and state.page==1)
+findEmote("a")
+list:OnMouseWheel(-1)
+list:OnMouseWheel(-1)
+assert(state.page==3)
+local token=listRow().item.token
+state=reloadList()
+assert(state.search=="a" and state.page==3 and listRow().item.token==token)
+state.page=999
+state=reloadList()
+assert(state.page>1 and state.page<999)
+findEmote("laugh")
+assert(state.page==1)
+state.category,state.group,state.page="Fun","Missing",4
+state=reloadList()
+assert(state.category=="Fun" and not state.group and state.page==1)
+state.category="Missing"
+state=reloadList()
+assert(not state.category and state.search=="laugh")
+byText("Zurücksetzen"):OnClick()
+state=reloadList()
+assert(state.page==1 and state.search=="" and not state.pinned and not state.voiced)
+print("OK: list filters, search, page, reload, missing groups, page clamping and reset")
