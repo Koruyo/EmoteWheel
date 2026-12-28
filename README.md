@@ -2,7 +2,9 @@
 
 Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der Maus eine Kategorie, eine Untergruppe und ein Emote. Erst der letzte Klick löst das Emote mit dem aktuellen WoW-Ziel aus.
 
-Liste und Einstellungen nutzen die Dialograhmen und Titelleisten des WoW-Clients. Das Rad hat einen genieteten Metallrand, rote Schaltflächen und eine goldene Markierung für die aktuelle Auswahl.
+Unter **Einstellungen → Design** wechselst du zwischen **WoW** (Standard) und **Original** (blau und türkis aus Version 0.18.0). Die Vorschau zeigt das gewählte Design beim Anklicken. Die Wahl gilt accountweit und wird ohne Neuladen auf Rad, Liste, Einstellungen und Minimap-Symbol angewendet.
+
+Im WoW-Design nutzen Liste und Einstellungen die Dialograhmen und Titelleisten des WoW-Clients. Das Rad hat einen genieteten Metallrand, rote Schaltflächen und eine goldene Markierung für die aktuelle Auswahl.
 
 ![Vorschau der drei Ebenen mit deutschen Beispieltexten](Preview.png)
 

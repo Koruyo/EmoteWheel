@@ -59,9 +59,18 @@ end
 
 local function dropdown(parent)
     local f=CreateFrame("Frame",nil,parent,"BackdropTemplate")
-    f:SetBackdrop({bgFile="Interface\\DialogFrame\\UI-DialogBox-Background-Dark",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",
-        edgeSize=14,insets={left=3,right=3,top=3,bottom=3}})
-    f:SetBackdropBorderColor(.8,.8,.8)
+    ns.onTheme(function(original)
+        local bg=original and "Interface\\Buttons\\WHITE8X8" or "Interface\\DialogFrame\\UI-DialogBox-Background-Dark"
+        f:SetBackdrop({bgFile=bg,edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",
+            edgeSize=14,insets={left=3,right=3,top=3,bottom=3}})
+        if original then
+            f:SetBackdropColor(.045,.065,.105,1)
+            f:SetBackdropBorderColor(.93,.73,.4)
+        else
+            f:SetBackdropColor(1,1,1,1)
+            f:SetBackdropBorderColor(.8,.8,.8)
+        end
+    end)
     f:EnableMouse(true)
     return f
 end
@@ -196,7 +205,7 @@ local function createList()
         row.title=label(row,"",42,10,174,"GameFontNormal")
         row.path=label(row,"",222,10,278,"GameFontHighlightSmall")
         row.voice=row:CreateTexture(nil,"ARTWORK")
-        row.voice:SetTexture(media.."Speaker.png")
+        ns.onTheme(function() row.voice:SetTexture(ns.art("Speaker")) end)
         row.voice:SetPoint("LEFT",505,0)
         row.voice:SetSize(21,21)
         local pin=CreateFrame("Button",nil,row)

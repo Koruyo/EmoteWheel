@@ -22,7 +22,7 @@ for _,locale in ipairs({"enUS","deDE","frFR","itIT","esES","esMX","ptBR","ruRU",
     local root=ns.build()
     local names=0
     for _ in pairs(ns.soundNames) do names=names+1 end
-    assert(names==52 and #ns.settingsText==5 and #ns.mapText==3 and #ns.positionText==3 and ns.lockText)
+    assert(names==52 and #ns.settingsText==5 and #ns.mapText==3 and #ns.positionText==3 and ns.lockText and #ns.themeText==2)
     assert(#root==8 and #ns.L==6 and #ns.favText==4)
     assert(root[8].children[6].label~="Habits" or lang=="enUS")
 end
@@ -46,6 +46,8 @@ EMOTE61_TOKEN,EMOTE62_TOKEN=nil,nil
 local x,y,performed,loader,disk
 local function noop() end
 local methods={
+    SetNormalTexture=function(self,path) self.normalPath=path end,
+    SetTexture=function(self,path) self.texturePath=path end,
     SetBackdrop=function(self,style) self.backdrop=style end,
     SetText=function(self,text) self.text=text end,
     GetText=function(self) return rawget(self,"text") or "" end,
@@ -1000,3 +1002,46 @@ for _,dialog in ipairs({EmoteWheelSettings,EmoteWheelList}) do
     assert(dialog.backdrop.bgFile=="Interface\\DialogFrame\\UI-DialogBox-Background-Dark")
 end
 print("OK: settings and list use the client dialog theme")
+
+-- Change the live UI repeatedly, including an already-created list and minimap.
+gear:OnClick()
+local function switch(text,id)
+    for _,f in ipairs(frames) do
+        if f.parent==panel and f.kind=="Button" and rawget(f,"text")==text then
+            f:OnEnter()
+            f:OnClick()
+            assert(EmoteWheelDB.theme==id and preview:IsShown())
+            assert(f.text:find("|cffffd36b",1,true))
+            assert(EmoteWheelListButton.normalPath==ns.art("List"))
+            assert(EmoteWheelRadialButton.normalPath==ns.art("Radial"))
+            assert(EmoteWheelMinimapButton.normalPath==ns.art("Icon"))
+            assert(broker.launcher.icon==ns.art("Icon"))
+            assert(panel.backdrop.edgeFile==EmoteWheelList.backdrop.edgeFile)
+            local sectors=0
+            for _,t in ipairs(frames) do
+                if rawget(t,"texturePath")==ns.art("Sector8") then sectors=sectors+1 end
+            end
+            assert(sectors==8 and not ns.art("Emotes"):find("Original"))
+            f:OnLeave()
+            assert(not preview:IsShown())
+            return
+        end
+    end
+    error(text)
+end
+assert(not ns.originalTheme())
+lock:SetChecked(true)
+lock:OnClick()
+for i=1,2 do
+    switch("Original","original")
+    assert(panel.backdrop.edgeFile:find("UI-Tooltip-Border",1,true))
+    assert(ns.art("Icon"):find("Original\\Icon.png",1,true))
+    panel:Hide()
+    ns.openWheel()
+    assert(not grip:IsShown() and ns.wheelSize()==60)
+    gear:OnClick()
+    switch("WoW","wow")
+    assert(panel.backdrop.edgeFile:find("UI-DialogBox-Border",1,true))
+    assert(not ns.art("Icon"):find("Original"))
+end
+print("OK: live theme switching, preview sectors, locked wheel, settings, list, minimap and broker")

@@ -1,5 +1,4 @@
 local _, ns = ...
-local media = "Interface\\AddOns\\EmoteWheel\\Media\\"
 local wheel = CreateFrame("Frame", "EmoteWheelFrame", UIParent)
 wheel:Hide()
 wheel:SetAllPoints(UIParent)
@@ -13,7 +12,11 @@ local disk = CreateFrame("Frame", nil, wheel)
 disk:SetSize(radius*2,radius*2)
 local function texture(layer, file, size)
     local t = disk:CreateTexture(nil,layer)
-    if file then t:SetTexture(media..file..".png") end
+    if file=="Emotes" then
+        t:SetTexture(ns.art(file))
+    elseif file then
+        ns.onTheme(function() t:SetTexture(ns.art(file)) end)
+    end
     t:SetSize(size,size)
     t:SetPoint("CENTER")
     return t
@@ -120,15 +123,26 @@ local function selectSlot(index)
             t:SetSize(size,size)
         end
     end
+    local original=ns.originalTheme()
     for i=1,#current do
         local s=slots[i]
         if i==index then
-            s.bg:SetVertexColor(1,.74,.28)
-            s.label:SetTextColor(1,1,1)
+            if original then
+                s.bg:SetVertexColor(.49,1,.89)
+                s.label:SetTextColor(1,.93,.58)
+            else
+                s.bg:SetVertexColor(1,.74,.28)
+                s.label:SetTextColor(1,1,1)
+            end
             s.icon:SetSize(53,53)
         else
-            s.bg:SetVertexColor(.46,.44,.4)
-            s.label:SetTextColor(1,.82,.18)
+            if original then
+                s.bg:SetVertexColor(.29,.38,.48)
+                s.label:SetTextColor(.96,.97,1)
+            else
+                s.bg:SetVertexColor(.46,.44,.4)
+                s.label:SetTextColor(1,.82,.18)
+            end
             s.icon:SetSize(47,47)
         end
     end
@@ -138,8 +152,10 @@ end
 function ns.viewButton(parent,name,icon,title,action)
     local button=CreateFrame("Button",name,parent)
     button:SetSize(30,30)
-    button:SetNormalTexture(media..icon..".png")
-    button:SetHighlightTexture(media..icon..".png","ADD")
+    ns.onTheme(function()
+        button:SetNormalTexture(ns.art(icon))
+        button:SetHighlightTexture(ns.art(icon),"ADD")
+    end)
     button:SetScript("OnEnter",function(self)
         GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
         GameTooltip:AddLine(title,1,.85,.45)
@@ -193,7 +209,7 @@ local function showPage(page)
         if item then
             local angle = (i-1)*2*math.pi/#page
             local x,y = 136*math.sin(angle),136*math.cos(angle)
-            s.bg:SetTexture(media.."Sector"..math.max(2,#page)..".png")
+            s.bg:SetTexture(ns.art("Sector"..math.max(2,#page)))
             s.bg:SetRotation(-angle)
             glyph(s.icon,item.icon)
             s.voice:SetPoint("CENTER",x-21,y+26)

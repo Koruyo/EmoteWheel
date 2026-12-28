@@ -228,3 +228,12 @@ local lockText={
     zhTW="鎖定轉盤位置與大小",
 }
 ns.lockText=lockText[locale] or lockText.enUS
+
+local themes={
+    enUS={"Theme","Original"}, deDE={"Design","Original"},
+    frFR={"Thème","Original"}, esES={"Tema","Original"},
+    itIT={"Tema","Originale"}, ptBR={"Tema","Original"},
+    ruRU={"Оформление","Исходное"}, koKR={"테마","기존"},
+    zhCN={"主题","原版"}, zhTW={"主題","原版"},
+}
+ns.themeText=themes[locale] or themes.enUS

@@ -1,7 +1,13 @@
 local name, ns = ...
-local icon = "Interface\\AddOns\\EmoteWheel\\Media\\Icon.png"
+local icon=ns.art("Icon")
 local loader = CreateFrame("Frame")
 local db, button, library, launcher
+
+ns.onTheme(function()
+    icon=ns.art("Icon")
+    if launcher then launcher.icon=icon end
+    if button then button:SetNormalTexture(icon) end
+end)
 
 local function tooltip(t, onMap)
     t:AddLine("EmoteWheel",1,.82,.3)
@@ -66,6 +72,7 @@ end
 local function init()
     EmoteWheelDB=EmoteWheelDB or {}
     db=EmoteWheelDB
+    ns.applyTheme()
     db.minimapPos=db.minimapPos or 152
     if launcher then
         library=LibStub("LibDBIcon-1.0",true)

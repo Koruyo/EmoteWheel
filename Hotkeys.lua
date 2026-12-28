@@ -41,13 +41,16 @@ function ns.createHotkeys(panel,search,label)
 
     local function refresh(message)
         hint:SetText(message or (active and L[3] or L[2]))
-        if message then hint:SetTextColor(1,.48,.32) else hint:SetTextColor(.85,.8,.68) end
+        if message then hint:SetTextColor(1,.48,.32)
+        elseif ns.originalTheme() then hint:SetTextColor(.55,.88,.86)
+        else hint:SetTextColor(.85,.8,.68) end
         for _,field in ipairs(fields) do
             local key=select(field.slot,GetBindingKey(field.action))
             local text=key and GetBindingText(key,"KEY_",true) or L[1]
             field:SetText(field==active and "|cffffd36b...|r" or text)
         end
     end
+    ns.onTheme(function() refresh() end)
     local function cancel(message)
         active=nil
         capture:Hide()
