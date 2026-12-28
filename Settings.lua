@@ -56,7 +56,7 @@ end
 local function createPanel()
     local frame=CreateFrame("Frame","EmoteWheelSettings",UIParent,"BackdropTemplate")
     frame:Hide()
-    frame:SetSize(554,600)
+    frame:SetSize(554,632)
     frame:SetPoint("CENTER",UIParent,"CENTER",ns.settingsOffset(554,ns.maxSize),0)
     frame:SetFrameStrata("DIALOG")
     frame:SetClampedToScreen(true)
@@ -84,10 +84,15 @@ local function createPanel()
         GameTooltip:Show()
     end)
     map:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    local lock=check(frame,18,139,function(on)
+        EmoteWheelDB.wheelLocked=on
+        ns.refreshSettings()
+    end,"EmoteWheelLock")
+    label(frame,ns.lockText,48,147)
     local position=ns.positionText
-    label(frame,position[1],22,149,"GameFontNormal")
+    label(frame,position[1],22,181,"GameFontNormal")
     local function option(x,width,text,atCursor)
-        return button(frame,text,x,142,width,function()
+        return button(frame,text,x,174,width,function()
             EmoteWheelDB.openAtCursor=atCursor
             ns.refreshSettings()
         end)
@@ -96,7 +101,9 @@ local function createPanel()
     local atSaved=option(325,209,position[3],false)
     local function mark(b,text,selected)
         b:SetText(selected and "|cffffd36b"..text.."|r" or text)
-        b:SetButtonState(selected and "PUSHED" or "NORMAL",selected)
+        if not EmoteWheelDB.wheelLocked then
+            b:SetButtonState(selected and "PUSHED" or "NORMAL",selected)
+        end
     end
     local hovering,dragging=false,false
     local function wheelSlider(name,title,y,min,max,initial,field)
@@ -125,9 +132,9 @@ local function createPanel()
             end
         end)
     end
-    wheelSlider("EmoteWheelSize",ns.wheelSizeLabel,181,ns.minSize,ns.maxSize,ns.wheelSize(),"wheelSize")
-    wheelSlider("EmoteWheelTransparency",ns.transparencyLabel,213,0,90,ns.transparency(),"transparency")
-    percentSlider(frame,"EmoteWheelVolume",L[2],245,0,100,10,ns.volume(),function(level)
+    wheelSlider("EmoteWheelSize",ns.wheelSizeLabel,213,ns.minSize,ns.maxSize,ns.wheelSize(),"wheelSize")
+    wheelSlider("EmoteWheelTransparency",ns.transparencyLabel,245,0,90,ns.transparency(),"transparency")
+    percentSlider(frame,"EmoteWheelVolume",L[2],277,0,100,10,ns.volume(),function(level)
         if level==ns.volume() then return end
         ns.stopEffect()
         EmoteWheelDB.volume=level
@@ -135,7 +142,7 @@ local function createPanel()
     end)
     local search=CreateFrame("EditBox","EmoteWheelSoundSearch",frame,"InputBoxTemplate")
     search:SetSize(496,28)
-    search:SetPoint("TOPLEFT",30,-273)
+    search:SetPoint("TOPLEFT",30,-305)
     search:SetAutoFocus(false)
     local hint=label(search,L[3],2,8,"GameFontDisable")
     search:SetScript("OnEscapePressed",function(self) self:SetText("") self:ClearFocus() end)
@@ -148,13 +155,13 @@ local function createPanel()
     local status=label(frame,"",0,0,"GameFontNormal")
     status:ClearAllPoints()
     status:SetPoint("BOTTOM",0,23)
-    local empty=label(frame,L[5],26,331)
+    local empty=label(frame,L[5],26,363)
     local function turn(delta)
         page=math.max(1,math.min(pages,page+delta))
         ns.refreshSettings()
     end
-    local prev=button(frame,"<",18,557,58,function() turn(-1) end)
-    local nextPage=button(frame,">",478,557,58,function() turn(1) end)
+    local prev=button(frame,"<",18,589,58,function() turn(-1) end)
+    local nextPage=button(frame,">",478,589,58,function() turn(1) end)
     frame:EnableMouseWheel(true)
     frame:SetScript("OnMouseWheel",function(_,delta) turn(delta>0 and -1 or 1) end)
 
@@ -162,7 +169,7 @@ local function createPanel()
         local row=CreateFrame("Frame",nil,frame)
         rows[i]=row
         row:SetSize(518,39)
-        row:SetPoint("TOPLEFT",18,-308-(i-1)*41)
+        row:SetPoint("TOPLEFT",18,-340-(i-1)*41)
         local bg=row:CreateTexture(nil,"BACKGROUND")
         bg:SetAllPoints()
         bg:SetColorTexture(.12,.21,.3,i%2==1 and .57 or .28)
@@ -194,6 +201,12 @@ local function createPanel()
     end
 
     function ns.refreshSettings()
+        local locked=EmoteWheelDB.wheelLocked or false
+        lock:SetChecked(locked)
+        atCursor:SetEnabled(not locked)
+        atSaved:SetEnabled(not locked)
+        if locked then EmoteWheelSize:Disable() else EmoteWheelSize:Enable() end
+        EmoteWheelSize:SetAlpha(locked and .45 or 1)
         mark(atCursor,position[2],ns.opensAtCursor())
         mark(atSaved,position[3],not ns.opensAtCursor())
         master:SetChecked(not EmoteWheelDB.muteEffects)

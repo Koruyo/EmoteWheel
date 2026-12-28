@@ -172,7 +172,7 @@ local function showPage(page)
     listButton:SetShown(interactive)
     closeButton:SetShown(interactive)
     settingsButton:SetShown(interactive)
-    resizeButton:SetShown(interactive)
+    resizeButton:SetShown(interactive and not EmoteWheelDB.wheelLocked)
     hub:SetShown(home and #favorites>0)
     center:SetShown(not home)
     logo:SetShown(not home or #favorites==0)
@@ -232,7 +232,7 @@ local function hit(x,y)
         end
         return 0
     end
-    if r>200*200 then return r<=radius*radius and -2 or -1 end
+    if r>200*200 then return not EmoteWheelDB.wheelLocked and r<=radius*radius and -2 or -1 end
     local angle=math.atan2(x,y)
     if #current==1 and math.abs(angle)>math.pi/2 then return -1 end
     return math.floor(angle*#current/(2*math.pi)+.5)%#current+1
@@ -344,7 +344,7 @@ local function finishAdjustment(_,button)
 end
 
 resizeButton:SetScript("OnMouseDown",function(_,button)
-    if button=="LeftButton" then beginAdjustment(true) end
+    if button=="LeftButton" and not EmoteWheelDB.wheelLocked then beginAdjustment(true) end
 end)
 resizeButton:SetScript("OnMouseUp",finishAdjustment)
 

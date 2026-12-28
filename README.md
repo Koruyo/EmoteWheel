@@ -20,6 +20,8 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 **Schließen** kannst du das Rad auf jeder Ebene mit dem **X rechts oben**. Auch ein Rechtsklick außerhalb oder eine Mausbewegung mehr als 80 UI-Pixel über den Rand hinaus schließt das Rad. Beim Verschieben eines Favoriten ist das automatische Schließen pausiert.
 
+Mit **Position und Größe des Rads sperren** in den Einstellungen schützt du deine Auswahl accountweit. Der Außenrand reagiert dann weder auf Ziehen noch auf Umschalt + Klick. Der Skaliergriff verschwindet, die Öffnungsposition und der Größenregler sind gesperrt. Im Modus **Am Mauszeiger** folgt das Rad beim Öffnen weiterhin dem Mauszeiger. Für einen festen Platz wähle vor dem Sperren **Gespeicherte Position**. Die Sperre ist standardmäßig aus.
+
 ## Minimap und Broker-Leisten
 
 Über **`/ew settings` → Minimap-Symbol** oder `/ew map` blendest du das Symbol ein und aus. Die Position und Sichtbarkeit werden accountweit gespeichert. Linksklick öffnet die letzte Ansicht, Rechtsklick die Einstellungen.

@@ -22,7 +22,7 @@ for _,locale in ipairs({"enUS","deDE","frFR","itIT","esES","esMX","ptBR","ruRU",
     local root=ns.build()
     local names=0
     for _ in pairs(ns.soundNames) do names=names+1 end
-    assert(names==52 and #ns.settingsText==5 and #ns.mapText==3 and #ns.positionText==3)
+    assert(names==52 and #ns.settingsText==5 and #ns.mapText==3 and #ns.positionText==3 and ns.lockText)
     assert(#root==8 and #ns.L==6 and #ns.favText==4)
     assert(root[8].children[6].label~="Habits" or lang=="enUS")
 end
@@ -48,6 +48,9 @@ local function noop() end
 local methods={
     SetText=function(self,text) self.text=text end,
     GetText=function(self) return rawget(self,"text") or "" end,
+    Enable=function(self) self.enabled=true end,
+    Disable=function(self) self.enabled=false end,
+    SetEnabled=function(self,on) self.enabled=on end,
     SetChecked=function(self,on) self.checked=on end,
     GetChecked=function(self) return rawget(self,"checked") end,
     SetShown=function(self,on) self.visible=on end,
@@ -939,3 +942,53 @@ right:OnClick()
 ns.openWheel()
 assert(math.abs(disk.x*disk.scale-640)<.001 and disk.y==600)
 print("OK: cursor and saved position, retained coordinates, explicit preference after drag and center fallback")
+
+local lock=EmoteWheelLock
+gear:OnClick()
+assert(not lock:GetChecked() and slider.enabled)
+lock:SetChecked(true)
+lock:OnClick()
+assert(EmoteWheelDB.wheelLocked and not slider.enabled)
+local choices=0
+for _,f in ipairs(frames) do
+    if f.parent==panel and f.kind=="Button" and rawget(f,"text") and
+        (f.text:find("Am Mauszeiger") or f.text:find("Gespeicherte Position")) then
+        assert(not f.enabled)
+        choices=choices+1
+    end
+end
+assert(choices==2)
+panel:Hide()
+ns.openWheel()
+assert(not grip:IsShown() and gear:IsShown())
+local oldX,oldY=disk:GetCenter()
+local function tryDrag()
+    point(1,8,210)
+    wheel:OnMouseDown("LeftButton")
+    x,y=x-80,y-50
+    wheel:OnUpdate()
+    wheel:OnMouseUp("LeftButton")
+end
+tryDrag()
+shift=true
+click(1,8,210)
+shift=false
+assert(not ns.opensAtCursor() and not EmoteWheelDB.wheelX)
+assert(disk.x==oldX and disk.y==oldY and ns.wheelSize()==60)
+click(2,8)
+assert(not grip:IsShown())
+click(1,4)
+performed=nil
+click(1,8)
+assert(performed==laughs[1].token and wheel:IsShown())
+gear:OnClick()
+assert(lock:GetChecked() and not slider.enabled)
+lock:SetChecked(false)
+lock:OnClick()
+assert(slider.enabled and not EmoteWheelDB.wheelLocked)
+panel:Hide()
+ns.openWheel()
+assert(grip:IsShown())
+tryDrag()
+assert(EmoteWheelDB.wheelX and disk.x~=oldX)
+print("OK: wheel lock, position controls, rim, shift-click, grip, emotes and unlock")

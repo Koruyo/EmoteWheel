@@ -214,3 +214,17 @@ local positionText={
     zhTW={"開啟轉盤","游標位置","已儲存的位置"},
 }
 ns.positionText=positionText[locale] or positionText.enUS
+
+local lockText={
+    enUS="Lock wheel position and size",
+    deDE="Position und Größe des Rads sperren",
+    frFR="Verrouiller la position et la taille de la roue",
+    esES="Bloquear la posición y el tamaño de la rueda",
+    itIT="Blocca posizione e dimensioni della ruota",
+    ptBR="Bloquear posição e tamanho da roda",
+    ruRU="Закрепить положение и размер колеса",
+    koKR="휠 위치 및 크기 잠금",
+    zhCN="锁定转盘位置和大小",
+    zhTW="鎖定轉盤位置與大小",
+}
+ns.lockText=lockText[locale] or lockText.enUS
