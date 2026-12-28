@@ -1,0 +1,27 @@
+# EmoteWheel
+
+Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der Maus eine Kategorie, eine Untergruppe und ein Emote. Erst der letzte Klick löst das Emote mit dem aktuellen WoW-Ziel aus.
+
+![Vorschau der drei Ebenen mit deutschen Beispieltexten](Preview.png)
+
+## Installation
+
+1. [EmoteWheel herunterladen](https://github.com/Koruyo/EmoteWheel/releases/latest). Die ZIP aus den Release-Dateien entpacken und den Ordner `EmoteWheel` nach `_forever_/Interface/AddOns/` kopieren.
+2. WoW neu starten. Unter **Optionen → Tastaturbelegung → AddOns → EmoteWheel** eine freie Taste wählen.
+3. Taste einmal drücken, das Minimap-Symbol anklicken oder `/ew` eingeben. Das Rad öffnet sich am Mauszeiger und bleibt am Bildschirmrand sichtbar.
+
+**Linksklick** wählt einen Eintrag. **Rechtsklick** oder ein Klick auf die Mitte führt eine Ebene zurück. **Esc**, erneuter Tastendruck oder ein Linksklick außerhalb des Rads schließt es.
+
+Das Minimap-Symbol lässt sich ziehen und mit Rechtsklick ausblenden. `/ew map` schaltet es wieder ein. Die Position wird accountweit gespeichert. LibDataBroker und LibDBIcon sind optional.
+
+## Emotes und Sprachen
+
+251 Emotes in 8 Kategorien und 36 Untergruppen. Der Client bestimmt anhand seiner Emote-Kennungen, welche Einträge erscheinen. Zusätzliche Kennungen landen unter **Aktionen → Weitere**. Fehlen die Kennungen vollständig, verwendet das Addon den eingebauten Katalog. Freitext über /me ist kein vordefiniertes Emote.
+
+Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Russisch, Koreanisch und Chinesisch (vereinfacht und traditionell). Die meisten Emote-Namen stammen aus den lokalisierten Slash-Befehlen des Clients. Die Vorschau zeigt eine Illustration mit den mitgelieferten Texturen.
+
+## Development
+
+Run `lua5.1 tests/check.lua` from the project root. The tests simulate WoW UI functions. To rebuild the artwork and catalog, edit `tools/catalog.txt` and run `python tools/art.py` with Pillow and Noto Color Emoji installed. Keep the category order in sync with Locales.lua and tools/preview.py.
+
+[Classic emote identifiers](https://github.com/Gethe/wow-ui-source/blob/classic_era/Interface/AddOns/Blizzard_ChatFrameBase/Classic/ChatEmoteConstants.lua) · [Emote API](https://warcraft.wiki.gg/wiki/EmoteToken) · Code under MIT · Icons rendered from Google Noto Color Emoji, [SIL OFL 1.1](Media/Noto-LICENSE.txt).

@@ -1,0 +1,101 @@
+-- Run from project root with lua5.1. No WoW installation required.
+local lang,ns="deDE",{}
+function GetLocale() return lang end
+local function load(file) assert(loadfile(file..".lua"))("EmoteWheel",ns) end
+load("Catalog")
+load("Menu")
+local seen,count={},0
+for _,c in ipairs(ns.catalog) do
+    for _,g in ipairs(c.children) do
+        for _,item in ipairs(g.children) do
+            assert(not seen[item.token],item.token)
+            assert(item.icon>=0 and item.icon<256)
+            seen[item.token]=true
+            count=count+1
+        end
+    end
+end
+assert(count==251)
+for _,locale in ipairs({"enUS","deDE","frFR","itIT","esES","esMX","ptBR","ruRU","koKR","zhCN","zhTW"}) do
+    lang=locale
+    load("Locales")
+    local root=ns.build()
+    assert(#root==8 and #ns.L==6)
+    assert(root[8].children[6].label~="Habits" or lang=="enUS")
+end
+lang="deDE"
+load("Locales")
+EMOTE61_TOKEN="LAUGH"
+EMOTE61_CMD1="/lachen"
+EMOTE62_TOKEN="LAUGH"
+EMOTE27_TOKEN="UNUSED"
+for i=501,527 do _G["EMOTE"..i.."_TOKEN"]="NEW"..i end
+local function size(page)
+    assert(#page>0 and #page<=8)
+    local total=0
+    for _,v in ipairs(page) do total=total+(v.token and 1 or size(v.children)) end
+    return total
+end
+assert(size(ns.build())==28)
+assert(ns.build()[1].children[1].children[1].label=="Lachen")
+for i=501,527 do _G["EMOTE"..i.."_TOKEN"]=nil end
+EMOTE61_TOKEN,EMOTE62_TOKEN=nil,nil
+local x,y,performed,loader,disk
+local function noop() end
+local methods={
+    Show=function(self) self.visible=true end,
+    Hide=function(self) self.visible=false end,
+    IsShown=function(self) return self.visible end,
+    SetScript=function(self,k,f) self[k]=f end,
+    GetEffectiveScale=function() return 1 end,
+    SetScale=function(self,s) self.scale=s end,
+    GetScale=function(self) return self.scale end,
+    SetPoint=function(self,_,_,_,a,b) self.x,self.y=a,b end,
+    GetCenter=function(self) return self.x,self.y end,
+    GetWidth=function() return 1280 end, GetHeight=function() return 720 end,
+}
+function CreateFrame(_,name,parent)
+    local f=setmetatable({},{__index=function(_,k) return methods[k] or noop end})
+    if name then _G[name]=f end
+    if parent and parent==EmoteWheelFrame then disk=f end
+    loader=f
+    return f
+end
+methods.CreateTexture=function() return CreateFrame() end
+methods.CreateFontString=methods.CreateTexture
+UIParent,Minimap,UISpecialFrames,SlashCmdList=CreateFrame(),CreateFrame(),{},{}
+function GetCursorPosition() return x,y end
+function DoEmote(token) assert(not performed) performed=token end
+load("Wheel")
+load("Minimap")
+loader:OnEvent()
+SlashCmdList.EMOTEWHEEL("map")
+assert(EmoteWheelDB.hide)
+local wheel=EmoteWheelFrame
+local function click(i,n)
+    local a=2*math.pi*(i-1)/n
+    x,y=disk.x+136*math.sin(a),disk.y+136*math.cos(a)
+    wheel:OnUpdate()
+    wheel:OnMouseDown("LeftButton")
+end
+local root=ns.build()
+for i,c in ipairs(root) do
+    for j,g in ipairs(c.children) do
+        for k,item in ipairs(g.children) do
+            x,y,performed=0,720,nil
+            EmoteWheel_Toggle()
+            assert(disk.x==220 and disk.y==500)
+            click(i,#root)
+            click(j,#c.children)
+            click(k,#g.children)
+            assert(performed==item.token and not wheel:IsShown(),item.token)
+        end
+    end
+end
+EmoteWheel_Toggle()
+click(2,8)
+wheel:OnMouseDown("RightButton")
+x,y=disk.x,disk.y
+wheel:OnMouseDown("LeftButton")
+assert(not wheel:IsShown())
+print("OK: 251 emotes, 11 locales, paging, minimap, edge clamping and navigation")

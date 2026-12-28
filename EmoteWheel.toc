@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: |cff42e1ccEmote|rWheel
+## Notes: Browse emotes with a radial menu. /ew
+## Notes-deDE: Emotes per Maus im Rad auswählen. /ew
+## Author: Koruyo
+## Version: 0.1.0
+## SavedVariables: EmoteWheelDB
+## IconTexture: Interface\AddOns\EmoteWheel\Media\Icon.png
+## X-Website: https://github.com/Koruyo/EmoteWheel
+## AddonCompartmentFunc: EmoteWheel_Toggle
+
+Catalog.lua
+Locales.lua
+Menu.lua
+Wheel.lua
+Minimap.lua
