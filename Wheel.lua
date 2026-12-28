@@ -291,8 +291,7 @@ function ns.wheelSize()
     return EmoteWheelDB.wheelSize or 100
 end
 
-function EmoteWheel_Toggle()
-    if wheel:IsShown() then return end
+local function prepareWheel()
     if not root then
         root=ns.build()
         ns.initSounds()
@@ -300,10 +299,67 @@ function EmoteWheel_Toggle()
         pins,favorites,togglePin,movePin=ns.favorites(root,EmoteWheelDB.favorites)
     end
     history={}
+    showPage(root)
+end
+
+local function wheelScale(percent)
+    local diameter=radius*2+8
+    return math.min(percent/100,UIParent:GetWidth()/diameter,UIParent:GetHeight()/diameter)
+end
+
+local preview
+local gap=16
+
+function ns.settingsOffset(width,maxPercent)
+    -- Reserve space before a drag starts, so the slider never moves under the mouse.
+    local free=(UIParent:GetWidth()-width)/2
+    local needed=2*radius*wheelScale(maxPercent)+gap+4
+    return math.min(0,math.max(8-free,free-needed))
+end
+
+function ns.hideWheelPreview()
+    if not preview or not preview:IsShown() then return end
+    preview:Hide()
+    disk:ClearAllPoints()
+    disk:SetParent(wheel)
+end
+
+function ns.showWheelPreview(panel)
+    if wheel:IsShown() or not panel:IsShown() then return end
+    local px,py=panel:GetCenter()
+    if not px then return end
+    if not preview then
+        -- Only the artwork changes parent. The full-screen input frame stays hidden.
+        preview=CreateFrame("Frame","EmoteWheelPreview",UIParent)
+        preview:Hide()
+        preview:SetAllPoints(UIParent)
+        preview:SetFrameStrata("HIGH")
+    end
+    if not preview:IsShown() then
+        disk:ClearAllPoints()
+        disk:SetParent(preview)
+        prepareWheel()
+    end
+    local scale=wheelScale(ns.wheelSize())
+    local w,h=UIParent:GetWidth(),UIParent:GetHeight()
+    local r=radius*scale
+    local side=px<=w/2 and 1 or -1
+    local cx=px+side*(panel:GetWidth()/2+gap+r)
+    cx=math.max(r,math.min(w-r,cx))
+    local cy=math.max(r,math.min(h-r,py))
+    disk:SetScale(scale)
+    disk:ClearAllPoints()
+    disk:SetPoint("CENTER",UIParent,"BOTTOMLEFT",cx/scale,cy/scale)
+    preview:Show()
+end
+
+function EmoteWheel_Toggle()
+    if wheel:IsShown() then return end
+    ns.hideWheelPreview()
+    prepareWheel()
     local x,y=cursor()
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
-    local diameter=radius*2+8
-    disk:SetScale(math.min(ns.wheelSize()/100,w/diameter,h/diameter))
+    disk:SetScale(wheelScale(ns.wheelSize()))
     local scale=disk:GetScale()
     -- Pointer coordinates are in disk units. Keep the exit margin in UI units.
     closeDistance=radius+margin/scale
@@ -315,7 +371,6 @@ function EmoteWheel_Toggle()
     disk:SetPoint("CENTER",UIParent,"BOTTOMLEFT",cx,cy)
     local dx,dy=x/scale-cx,y/scale-cy
     closeArmed=dx*dx+dy*dy<=closeDistance*closeDistance
-    showPage(root)
     wheel:Show()
 end
 SLASH_EMOTEWHEEL1="/ew"

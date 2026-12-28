@@ -2,6 +2,7 @@ local _,ns=...
 local L=ns.settingsText
 local panel
 local rowsPerPage=6
+local maxSize=160
 
 local function label(parent,text,x,y,font)
     local t=parent:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
@@ -49,13 +50,14 @@ local function percentSlider(frame,name,title,y,minimum,maximum,step,initial,sav
         percent:SetText(rounded.."%")
         save(rounded)
     end)
+    return slider
 end
 
 local function createPanel()
     local frame=CreateFrame("Frame","EmoteWheelSettings",UIParent,"BackdropTemplate")
     frame:Hide()
     frame:SetSize(554,568)
-    frame:SetPoint("CENTER")
+    frame:SetPoint("CENTER",UIParent,"CENTER",ns.settingsOffset(554,maxSize),0)
     frame:SetFrameStrata("DIALOG")
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
@@ -73,8 +75,30 @@ local function createPanel()
     label(frame,"|cff42e1ccEmote|rWheel",22,18,"GameFontNormalLarge")
     local master=check(frame,192,12,function(on) ns.setMuted(not on) end)
     label(frame,L[1],224,20)
-    percentSlider(frame,"EmoteWheelSize",ns.wheelSizeLabel,149,60,160,5,ns.wheelSize(),function(value)
+    local hovering,dragging=false,false
+    local size=percentSlider(frame,"EmoteWheelSize",ns.wheelSizeLabel,149,60,maxSize,5,ns.wheelSize(),function(value)
         EmoteWheelDB.wheelSize=value
+        if hovering or dragging then ns.showWheelPreview(frame) end
+    end)
+    size:SetScript("OnEnter",function()
+        hovering=true
+        ns.showWheelPreview(frame)
+    end)
+    size:SetScript("OnLeave",function()
+        hovering=false
+        if not dragging then ns.hideWheelPreview() end
+    end)
+    size:SetScript("OnMouseDown",function(_,key)
+        if key=="LeftButton" then
+            dragging=true
+            ns.showWheelPreview(frame)
+        end
+    end)
+    size:SetScript("OnMouseUp",function(_,key)
+        if key=="LeftButton" then
+            dragging=false
+            if not hovering then ns.hideWheelPreview() end
+        end
     end)
     percentSlider(frame,"EmoteWheelVolume",L[2],181,0,100,10,ns.volume(),function(level)
         if level==ns.volume() then return end
@@ -179,6 +203,8 @@ local function createPanel()
     end
     search:SetScript("OnTextChanged",filter)
     frame:SetScript("OnHide",function()
+        hovering,dragging=false,false
+        ns.hideWheelPreview()
         resetHotkeys()
         ns.stopEffect()
         search:ClearFocus()

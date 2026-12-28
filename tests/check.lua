@@ -57,6 +57,7 @@ local methods={
     IsShown=function(self) return self.visible end,
     SetScript=function(self,k,f) self[k]=f end,
     GetEffectiveScale=function() return 1 end,
+    SetParent=function(self,parent) self.parent=parent end,
     SetScale=function(self,s) self.scale=s end,
     GetScale=function(self) return self.scale end,
     SetPoint=function(self,_,_,_,a,b) self.x,self.y=a,b end,
@@ -486,3 +487,48 @@ UIParent.GetHeight=function() return 500 end
 EmoteWheel_Toggle()
 assert(disk.scale*440<=500 and ns.wheelSize()==160)
 print("OK: 21 wheel sizes, scaled favorites, 80px exit margin and small-screen cap")
+
+-- Preview uses the actual disk without activating the interactive wheel.
+wheel:Hide()
+UIParent.GetHeight=function() return 720 end
+local panel,slider=EmoteWheelSettings,EmoteWheelSize
+panel.GetWidth=function() return 554 end
+panel.x,panel.y=640+ns.settingsOffset(554,160),360
+panel:Show()
+performed,played=nil,nil
+slider:OnEnter()
+local preview=EmoteWheelPreview
+assert(preview:IsShown() and disk.parent==preview and not wheel:IsShown())
+slider:OnMouseDown("LeftButton")
+slider:OnLeave()
+for level=60,160,5 do
+    slider:OnValueChanged(level)
+    assert(preview:IsShown() and disk.scale==level/100)
+    assert((disk.x-220)*disk.scale>=panel.x+277)
+    assert((disk.x+220)*disk.scale<=1280)
+    assert(not played and not performed)
+end
+slider:OnMouseUp("LeftButton")
+assert(not preview:IsShown() and disk.parent==wheel)
+panel.x,panel.y=990,610
+slider:OnEnter()
+assert((disk.x+220)*disk.scale<=panel.x-277)
+assert((disk.y+220)*disk.scale<=720)
+slider:OnLeave()
+assert(not preview:IsShown())
+slider:OnEnter()
+slider:OnMouseDown("LeftButton")
+panel:Hide()
+assert(not preview:IsShown() and disk.parent==wheel)
+panel:Show()
+UIParent.GetHeight=function() return 500 end
+slider:OnEnter()
+local capped=disk.scale
+EmoteWheel_Toggle()
+assert(not preview:IsShown() and wheel:IsShown() and disk.parent==wheel)
+assert(capped==disk.scale and capped*440<=500)
+click(2,8)
+click(1,4)
+click(1,8)
+assert(performed=="LAUGH")
+print("OK: live preview, both sides, drag outside, panel close, screen cap, hotkey and selection")

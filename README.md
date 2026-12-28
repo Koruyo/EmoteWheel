@@ -18,7 +18,7 @@ Das Minimap-Symbol lässt sich ziehen. Rechtsklick öffnet die Einstellungen. `/
 
 ## Radgröße
 
-Unter **Einstellungen → Radgröße** lässt sich das gesamte Rad von 60 bis 160 % in 5-Prozent-Schritten skalieren. 100 % entspricht der ursprünglichen Größe. Der Wert gilt accountweit ab dem nächsten Öffnen. Bei wenig Platz begrenzt das Addon die Größe automatisch, damit das Rad vollständig sichtbar bleibt.
+Unter **Einstellungen → Radgröße** lässt sich das gesamte Rad von 60 bis 160 % in 5-Prozent-Schritten skalieren. 100 % entspricht der ursprünglichen Größe. Sobald die Maus über dem Regler liegt, erscheint neben den Einstellungen eine Vorschau mit deinen Favoriten. Sie folgt dem Regler in Echtzeit und verschwindet, wenn du den Regler nach dem Ziehen verlässt. Die Größe wird accountweit gespeichert. Bei wenig Platz begrenzt das Addon die Größe automatisch, damit das Rad vollständig sichtbar bleibt.
 
 ## Tastaturbelegung
 
