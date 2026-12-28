@@ -1,5 +1,11 @@
 # EmoteWheel
 
+## 0.24.0
+
+- Onyxia replaces Dragonfire with an amethyst ring, a winged crystal and matching panels. Existing theme choices and favorites are preserved.
+- Each theme has 91 custom face icons in the wheel, favorites, list and sound settings.
+- Pause the animated rim and particles during combat.
+
 ## 0.23.0
 
 - Add Dragonfire with a winged crest, molten ring, animated embers, matching panels and minimap icon.

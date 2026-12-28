@@ -242,9 +242,5 @@ local tabText=tabs[locale] or tabs.enUS
 ns.settingsTabs={tabText[1],ns.themeText[1],tabText[2]}
 BINDING_NAME_EMOTEWHEEL_SETTINGS=tabText[3]
 
-local dragonNames={
-    deDE="Drachenglut", frFR="Braise draconique", esES="Brasa de dragón",
-    itIT="Brace di drago", ptBR="Brasa de dragão", ruRU="Пламя дракона",
-    koKR="용의 불꽃", zhCN="龙焰", zhTW="龍焰",
-}
-ns.dragonName=dragonNames[locale] or "Dragonfire"
+-- Keep the existing saved theme key when upgrading from Dragonfire.
+ns.dragonName="Onyxia"

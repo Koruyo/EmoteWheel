@@ -23,18 +23,89 @@ function ns.applyTheme()
     for _,apply in ipairs(listeners) do apply(original) end
 end
 
-local dragonArt={Wheel=true,Icon=true,List=true,Close=true,Settings=true,Resize=true,Radial=true}
+local dragonArt={Wheel=true,Icon=true,List=true,Close=true,Settings=true,Resize=true,Radial=true,Emotes=true,Hub=true,Ember=true}
 function ns.art(file)
-    local folder=ns.originalTheme() and file~="Emotes" and "Original\\" or ""
-    if ns.dragonTheme() and dragonArt[file] then folder="Dragon\\" end
-    return media..folder..file..".png"
+    if ns.dragonTheme() and dragonArt[file] then return media.."Onyxia\\"..file..".tga" end
+    if file=="Emotes" then
+        return media..(ns.originalTheme() and "Original\\Emotes.tga" or "Gold.tga")
+    end
+    return media..(ns.originalTheme() and "Original\\" or "")..file..".png"
+end
+
+function ns.emoteTexture(t)
+    ns.onTheme(function() t:SetTexture(ns.art("Emotes")) end)
+end
+
+-- Preserve the client's glyph coverage for East Asian locales.
+local locale=GetLocale()
+local clientFont=locale=="koKR" or locale=="zhCN" or locale=="zhTW"
+function ns.themeFont(text,default,size,title)
+    local face=title and (locale=="ruRU" and "CormorantSC" or "Cinzel") or "AlegreyaSans"
+    ns.onTheme(function()
+        if ns.dragonTheme() and not clientFont then
+            text:SetFont(media.."Fonts\\"..face.."-Bold.ttf",size,"")
+            text:SetShadowOffset(1,-1)
+            text:SetShadowColor(0,0,0,1)
+        else
+            text:SetFontObject(default)
+        end
+    end)
+end
+
+-- Use a separate skin so switching themes restores the client's button art.
+function ns.skinButton(button)
+    local art=button:CreateTexture(nil,"BACKGROUND")
+    art:SetAllPoints()
+    local glow=button:CreateTexture(nil,"BORDER")
+    glow:SetAllPoints()
+    glow:SetTexture(media.."Onyxia\\Glow.tga")
+    glow:SetBlendMode("ADD")
+    local stock={button:GetNormalTexture(),button:GetPushedTexture(),button:GetHighlightTexture(),button:GetDisabledTexture()}
+    local function fade(self,dt)
+        local amount=math.min(1,glow:GetAlpha()/.42+dt/.18)
+        if InCombatLockdown() or not ns.dragonTheme() then amount=0 end
+        glow:SetAlpha(amount*.42)
+        if amount==0 or amount==1 then self:SetScript("OnUpdate",nil) end
+    end
+    local function clearGlow()
+        button:SetScript("OnUpdate",nil)
+        glow:SetAlpha(0)
+    end
+    local function paint()
+        if not ns.dragonTheme() then return end
+        local state=button:GetButtonState()
+        local variant=state=="PUSHED" and "Selected" or "Button"
+        art:SetTexture(media.."Onyxia\\"..variant..".tga")
+        art:SetAlpha(state=="DISABLED" and .42 or 1)
+
+    end
+    ns.onTheme(function()
+        local active=ns.dragonTheme()
+        clearGlow()
+        art:SetShown(active)
+        glow:SetShown(active)
+        for _,t in pairs(stock) do t:SetAlpha(active and 0 or 1) end
+        paint()
+    end)
+    button:HookScript("OnMouseDown",paint)
+    button:HookScript("OnMouseUp",paint)
+    button:HookScript("OnEnter",function(self)
+        if ns.dragonTheme() and not InCombatLockdown() and self:IsEnabled() then
+            self:SetScript("OnUpdate",fade)
+        end
+    end)
+    button:HookScript("OnLeave",clearGlow)
+    button:HookScript("OnHide",clearGlow)
+    button:HookScript("OnEnable",paint)
+    button:HookScript("OnDisable",paint)
+    button.refreshSkin=paint
 end
 
 -- The crest is decoration only. It never intercepts clicks or drags.
 function ns.crest(parent,width,y)
     local crest=parent:CreateTexture(nil,"OVERLAY")
-    crest:SetTexture(media.."Dragon\\Crest.png")
-    crest:SetSize(width,width/3)
+    crest:SetTexture(media.."Onyxia\\Crest.tga")
+    crest:SetSize(width,width/3.8)
     crest:SetPoint("TOP",parent,"TOP",0,y)
     ns.onTheme(function() crest:SetShown(ns.dragonTheme()) end)
 end
@@ -42,14 +113,15 @@ end
 function ns.styleDialog(frame,title)
     local leather=frame:CreateTexture(nil,"BACKGROUND")
     leather:SetAllPoints()
-    leather:SetTexture(media.."Dragon\\Panel.png")
-    ns.crest(frame,192,60)
+    leather:SetTexture(media.."Onyxia\\Panel.jpg")
+    ns.crest(frame,224,56)
     local plate=frame:CreateTexture(nil,"ARTWORK")
     plate:SetTexture(dialog.."Header")
     plate:SetPoint("TOP",0,12)
     plate:SetSize(320,64)
     local text=frame:CreateFontString(nil,"OVERLAY","GameFontNormal")
-    text:SetWidth(238)
+    ns.themeFont(text,"GameFontNormal",14,true)
+    text:SetWidth(262)
     text:SetMaxLines(1)
     local close=CreateFrame("Button",nil,frame,"UIPanelCloseButton")
     close:SetPoint("TOPRIGHT",-5,-5)
@@ -63,7 +135,7 @@ function ns.styleDialog(frame,title)
         text:SetText(original and title:gsub("EmoteWheel","|cff42e1ccEmote|rWheel") or title)
         if dragon then
             frame:SetBackdrop(nil)
-            text:SetText("|cffffbe6a"..title.."|r")
+            text:SetText("|cfff3cf9c"..title.."|r")
         elseif original then
             frame:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",
                 edgeSize=14,insets={left=3,right=3,top=3,bottom=3}})
@@ -85,8 +157,8 @@ function ns.styleRow(row,index)
     highlight:SetAllPoints()
     ns.onTheme(function(original)
         if ns.dragonTheme() then
-            bg:SetColorTexture(.74,.24,.055,index%2==1 and .18 or .075)
-            highlight:SetColorTexture(1,.32,.045,.24)
+            bg:SetColorTexture(.51,.12,.76,index%2==1 and .18 or .075)
+            highlight:SetColorTexture(.72,.3,1,.26)
             highlight:SetBlendMode("ADD")
             highlight:SetVertexColor(1,1,1,1)
         elseif original then

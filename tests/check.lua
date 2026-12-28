@@ -1069,7 +1069,16 @@ local function switch(text,id)
             for _,t in ipairs(frames) do
                 if rawget(t,"texturePath")==ns.art("Sector8") then sectors=sectors+1 end
             end
-            assert(sectors==8 and not ns.art("Emotes"):find("Original"))
+            local atlas=({original="Original/Emotes.tga",dragon="Onyxia/Emotes.tga",wow="Gold.tga"})[id]
+            local path=ns.art("Emotes"):gsub("\\","/")
+            assert(sectors==8 and path:find("/Media/"..atlas,1,true))
+            assert(row.icon.texturePath==ns.art("Emotes"))
+            local atlasCount=0
+            for _,t in ipairs(frames) do
+                if rawget(t,"texturePath")==ns.art("Emotes") then atlasCount=atlasCount+1 end
+            end
+            assert(atlasCount>=8+8+12+6)
+            assert(io.open("Media/"..atlas,"rb")):close()
             f:OnLeave()
             assert(not preview:IsShown())
             return
@@ -1081,15 +1090,21 @@ assert(not ns.originalTheme())
 lock:SetChecked(true)
 lock:OnClick()
 for i=1,2 do
-    switch("Drachenglut","dragon")
-    assert(ns.dragonTheme() and ns.art("Wheel"):find("Dragon",1,true))
+    switch("Onyxia","dragon")
+    assert(ns.dragonTheme() and ns.art("Wheel"):find("Onyxia",1,true))
     disk:OnUpdate(.016)
+    combat=true
+    disk:OnEvent("PLAYER_REGEN_DISABLED")
+    assert(not rawget(disk,"OnUpdate"))
+    combat=false
+    disk:OnEvent("PLAYER_REGEN_ENABLED")
+    assert(rawget(disk,"OnUpdate"))
     panel:Hide()
     for level=60,160,5 do
         EmoteWheelDB.wheelSize=level
         x,y=0,720
         ns.openWheel()
-        assert((disk.y+256)*disk.scale<=720.001 and disk.y>=220)
+        assert((disk.y+234)*disk.scale<=720.001 and disk.y>=220)
         disk:OnUpdate(.016)
         wheel:OnUpdate()
         assert(wheel:IsShown())

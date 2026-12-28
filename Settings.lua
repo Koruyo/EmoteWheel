@@ -7,12 +7,14 @@ ns.minSize,ns.maxSize=60,160
 local function label(parent,text,x,y,font)
     local t=parent:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
     t:SetPoint("TOPLEFT",x,-y)
+    ns.themeFont(t,font or "GameFontHighlight",font=="GameFontHighlightSmall" and 13 or 14)
     t:SetText(text)
     return t
 end
 
 local function button(parent,text,x,y,width,action)
     local b=CreateFrame("Button",nil,parent,"UIPanelButtonTemplate")
+    ns.skinButton(b)
     b:SetSize(width,25)
     b:SetPoint("TOPLEFT",x,-y)
     b:SetText(text)
@@ -42,7 +44,7 @@ local function percentSlider(frame,name,title,y,minimum,maximum,step,initial,sav
     rail:SetPoint("CENTER")
     rail:SetSize(302,5)
     ns.onTheme(function(original)
-        if ns.dragonTheme() then rail:SetColorTexture(.68,.24,.065,1)
+        if ns.dragonTheme() then rail:SetColorTexture(.56,.15,.93,1)
         elseif original then rail:SetColorTexture(.16,.3,.38,1)
         else rail:SetColorTexture(.37,.32,.23,1) end
     end)
@@ -94,8 +96,13 @@ local function createPanel()
     local rule=frame:CreateTexture(nil,"ARTWORK")
     rule:SetPoint("TOP",0,-64)
     rule:SetSize(514,1)
+    local jewel=frame:CreateTexture(nil,"OVERLAY")
+    jewel:SetPoint("CENTER",rule,"CENTER")
+    jewel:SetSize(44,17)
+    jewel:SetTexture("Interface\\AddOns\\EmoteWheel\\Media\\Onyxia\\Hub.tga")
     ns.onTheme(function(original)
-        if ns.dragonTheme() then rule:SetColorTexture(1,.36,.045,.8)
+        jewel:SetShown(ns.dragonTheme())
+        if ns.dragonTheme() then rule:SetColorTexture(.76,.54,1,.8)
         elseif original then rule:SetColorTexture(.26,.88,.8,.55)
         else rule:SetColorTexture(1,.82,.36,.5) end
     end)
@@ -148,6 +155,7 @@ local function createPanel()
         b:SetText(selected and "|cffffd36b"..text.."|r" or text)
         if not locked then
             b:SetButtonState(selected and "PUSHED" or "NORMAL",selected)
+            b.refreshSkin()
         end
     end
     local hovering,dragging=false,false
@@ -226,7 +234,7 @@ local function createPanel()
         row.icon=row:CreateTexture(nil,"ARTWORK")
         row.icon:SetSize(29,29)
         row.icon:SetPoint("LEFT",35,0)
-        row.icon:SetTexture("Interface\\AddOns\\EmoteWheel\\Media\\Emotes.png")
+        ns.emoteTexture(row.icon)
         row.title=label(row,"",76,4)
         row.desc=label(row,"",76,23,"GameFontHighlightSmall")
         for _,field in ipairs({row.title,row.desc}) do

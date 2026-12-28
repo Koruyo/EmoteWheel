@@ -2,7 +2,6 @@ local _,ns=...
 local L=ns.listText
 local panel
 local pageSize=12
-local media="Interface\\AddOns\\EmoteWheel\\Media\\"
 
 -- Rows reference the same items as the wheel, including favorite slots.
 local function indexMenu(root)
@@ -44,12 +43,14 @@ local function label(parent,text,x,y,width,font)
     t:SetWidth(width)
     t:SetJustifyH("LEFT")
     t:SetMaxLines(1)
+    ns.themeFont(t,font or "GameFontHighlight",font=="GameFontHighlightSmall" and 13 or 14)
     t:SetText(text)
     return t
 end
 
 local function button(parent,text,x,y,width,click)
     local b=CreateFrame("Button",nil,parent,"UIPanelButtonTemplate")
+    ns.skinButton(b)
     b:SetPoint("TOPLEFT",x,-y)
     b:SetSize(width,25)
     b:SetText(text)
@@ -63,7 +64,10 @@ local function dropdown(parent)
         local bg=original and "Interface\\Buttons\\WHITE8X8" or "Interface\\DialogFrame\\UI-DialogBox-Background-Dark"
         f:SetBackdrop({bgFile=bg,edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",
             edgeSize=14,insets={left=3,right=3,top=3,bottom=3}})
-        if original then
+        if ns.dragonTheme() then
+            f:SetBackdropColor(.15,.024,.22,1)
+            f:SetBackdropBorderColor(.75,.49,1)
+        elseif original then
             f:SetBackdropColor(.045,.065,.105,1)
             f:SetBackdropBorderColor(.93,.73,.4)
         else
@@ -199,7 +203,7 @@ local function createList()
         row:SetPoint("TOPLEFT",18,-113-(i-1)*34)
         ns.styleRow(row,i)
         row.icon=row:CreateTexture(nil,"ARTWORK")
-        row.icon:SetTexture(media.."Emotes.png")
+        ns.emoteTexture(row.icon)
         row.icon:SetSize(28,28)
         row.icon:SetPoint("LEFT",6,0)
         row.title=label(row,"",42,10,174,"GameFontNormal")
@@ -214,7 +218,7 @@ local function createList()
         pin:SetSize(28,28)
         pin:SetPoint("RIGHT",-6,0)
         local star=pin:CreateTexture(nil,"ARTWORK")
-        star:SetTexture(media.."Emotes.png")
+        ns.emoteTexture(star)
         star:SetTexCoord(7/16,8/16,5/16,6/16)
         star:SetAllPoints()
         local function toggle()

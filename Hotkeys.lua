@@ -84,6 +84,7 @@ function ns.createHotkeys(panel,search,label)
         label(panel,_G["BINDING_NAME_"..action],22,y+6)
         for slot=1,2 do
             local field=CreateFrame("Button",nil,panel,"UIPanelButtonTemplate")
+            ns.skinButton(field)
             field.action,field.slot=action,slot
             fields[#fields+1]=field
             field:SetSize(151,25)

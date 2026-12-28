@@ -2,7 +2,7 @@
 
 Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der Maus eine Kategorie, eine Untergruppe und ein Emote. Erst der letzte Klick löst das Emote mit dem aktuellen WoW-Ziel aus.
 
-![Drachenglut mit geflügeltem Drachenkopf und glühendem Ring](DragonPreview.png)
+![Onyxia mit geflügeltem Drachenkopf und violetten Smileys](OnyxiaPreview.png)
 
 ## Einstellungen
 
@@ -14,7 +14,9 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 Beim Wechsel bleiben Suchbegriff und Seite erhalten. Das Fenster merkt sich den zuletzt geöffneten Tab bis zum nächsten Neuladen der Benutzeroberfläche.
 
-Unter **Einstellungen → Design** wechselst du zwischen **Drachenglut** (Standard ohne gespeicherte Wahl), **WoW** und **Original** (blau und türkis aus Version 0.18.0). Die Vorschau zeigt das gewählte Design beim Anklicken. Die Wahl gilt accountweit und wird ohne Neuladen auf Rad, Liste, Einstellungen und Minimap-Symbol angewendet.
+Unter **Einstellungen → Design** wechselst du zwischen **Onyxia** (Standard ohne gespeicherte Wahl), **WoW** und **Original** (blau und türkis aus Version 0.18.0). Die Vorschau zeigt das gewählte Design beim Anklicken. Die Wahl gilt accountweit und wird ohne Neuladen auf Rad, Liste, Einstellungen und Minimap-Symbol angewendet.
+
+Onyxia ersetzt Drachenglut und übernimmt die bisherige Auswahl. Alle drei Designs haben jeweils 91 eigene Gesichtsmotive. Die Symbole wechseln auch in den Favoriten, der Liste und den Soundeinstellungen. Das Leuchten und die Funken am Rad pausieren im Kampf.
 
 Im WoW-Design nutzen Liste und Einstellungen die Dialograhmen und Titelleisten des WoW-Clients. Das Rad hat einen genieteten Metallrand, rote Schaltflächen und eine goldene Markierung für die aktuelle Auswahl.
 
@@ -113,3 +115,6 @@ Beim Überfahren eines Emotes im Rad, in den Favoriten oder in der Liste zeigt *
 Für ein Release die Version in `EmoteWheel.toc` und einen gleichnamigen Abschnitt in `CHANGELOG.md` aktualisieren. Den Commit und den passenden Tag `vX.Y.Z` pushen. [GitHub Actions](https://github.com/Koruyo/EmoteWheel/actions/workflows/release.yml) testet das Addon und veröffentlicht das installierbare ZIP. Ein manueller Start testet nur.
 
 Für CurseForge die Projekt-ID in der Actions-Variable `CURSE_PROJECT_ID` und das Upload-Token im Actions-Secret `CF_API_KEY` hinterlegen. Ohne beide Werte wird nur auf GitHub veröffentlicht. Die [Kurzbeschreibung](docs/curseforge-summary.txt), [Projektbeschreibung](docs/curseforge-description.md), [Logo](Media/Icon.png) und [Vorschau](Preview.png) stehen für das Autorenportal bereit.
+
+
+Onyxia uses Cinzel Bold, Alegreya Sans Bold and Cormorant SC Bold. Their SIL Open Font License texts are in `Media/Fonts`. The client font is retained for Korean and Chinese. Run `python tools/preview.py --onyxia` to rebuild the Onyxia preview.

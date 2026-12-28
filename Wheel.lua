@@ -13,7 +13,7 @@ disk:SetSize(radius*2,radius*2)
 local function texture(layer, file, size)
     local t = disk:CreateTexture(nil,layer)
     if file=="Emotes" then
-        t:SetTexture(ns.art(file))
+        ns.emoteTexture(t)
     elseif file then
         ns.onTheme(function() t:SetTexture(ns.art(file)) end)
     end
@@ -21,39 +21,52 @@ local function texture(layer, file, size)
     t:SetPoint("CENTER")
     return t
 end
-texture("BACKGROUND","Wheel",440)
-local crestSpace=36
-ns.crest(disk,240,crestSpace)
-
--- A small pool of embers rises along the rim, clear of the emote labels.
-local embers={}
-for i=1,14 do
-    local spark=texture("OVERLAY",nil,4+i%4)
-    spark:SetTexture("Interface\\AddOns\\EmoteWheel\\Media\\Dragon\\Ember.png")
+local ring=texture("BACKGROUND","Wheel",440)
+-- The illustration includes the wings. Keep the circular part centered on the hit zones.
+local crestSpace=14
+local aura=texture("BACKGROUND",nil,460)
+aura:SetTexture(ns.art("Wheel"))
+aura:SetBlendMode("ADD")
+local sparks={}
+for i=1,10 do
+    local spark=texture("OVERLAY",nil,5+i%4)
+    spark:SetTexture("Interface\\AddOns\\EmoteWheel\\Media\\Onyxia\\Ember.tga")
     spark:SetBlendMode("ADD")
-    embers[i]=spark
+    sparks[i]=spark
 end
 local clock=0
-local function animateEmbers(_,elapsed)
+local function animate(_,elapsed)
     clock=clock+elapsed
-    for i,spark in ipairs(embers) do
-        local phase=(clock*(.32+.045*(i%4))+i*.618)%1
-        local angle=(i*1.94)%6.28
-        local r=202+9*phase
-        spark:SetPoint("CENTER",r*math.sin(angle)+3*math.sin(phase*6+i),r*math.cos(angle)+24*phase)
+    aura:SetAlpha(.09+.07*math.sin(clock*1.6))
+    for i,spark in ipairs(sparks) do
+        local phase=(clock*(.26+.035*(i%4))+i*.618)%1
+        local angle=i*1.94
+        local r=202+8*phase
+        spark:SetPoint("CENTER",r*math.sin(angle)+3*math.sin(phase*6+i),r*math.cos(angle)+21*phase)
         spark:SetAlpha(math.sin(phase*math.pi))
     end
 end
+local function effects()
+    local active=ns.dragonTheme() and not InCombatLockdown()
+    aura:SetShown(active)
+    for _,spark in ipairs(sparks) do spark:SetShown(active) end
+    disk:SetScript("OnUpdate",active and animate or nil)
+    if active then animate(disk,0) end
+end
+disk:RegisterEvent("PLAYER_REGEN_DISABLED")
+disk:RegisterEvent("PLAYER_REGEN_ENABLED")
+disk:SetScript("OnEvent",effects)
 ns.onTheme(function()
-    local enabled=ns.dragonTheme()
-    for _,spark in ipairs(embers) do spark:SetShown(enabled) end
-    disk:SetScript("OnUpdate",enabled and animateEmbers or nil)
-    if enabled then animateEmbers(disk,0) end
+    local size=ns.dragonTheme() and 460 or 440
+    ring:SetSize(size,size)
+    aura:SetTexture(ns.art("Wheel"))
+    effects()
 end)
 local logo = texture("ARTWORK","Icon",41)
 logo:SetPoint("CENTER",0,10)
 local center = disk:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
 center:SetPoint("CENTER",0,-20)
+ns.themeFont(center,"GameFontNormalSmall",16)
 local slots, history = {}, {}
 local root, current, hover
 local pins, favorites, togglePin, movePin
@@ -74,6 +87,7 @@ end
 local hub=star(36)
 for i=1,8 do
     local label = disk:CreateFontString(nil,"OVERLAY","GameFontHighlight")
+    ns.themeFont(label,"GameFontHighlight",15)
     label:SetWidth(102)
     label:SetMaxLines(2)
     slots[i] = {bg=texture("BORDER",nil,440), icon=texture("ARTWORK","Emotes",47), label=label, badge=star(19), voice=texture("OVERLAY","Speaker",21)}
@@ -157,8 +171,8 @@ local function selectSlot(index)
         local s=slots[i]
         if i==index then
             if dragon then
-                s.bg:SetVertexColor(1,.44,.075)
-                s.label:SetTextColor(1,.96,.75)
+                s.bg:SetVertexColor(.85,.13,1,.91)
+                s.label:SetTextColor(1,.87,.61)
             elseif original then
                 s.bg:SetVertexColor(.49,1,.89)
                 s.label:SetTextColor(1,.93,.58)
@@ -169,8 +183,8 @@ local function selectSlot(index)
             s.icon:SetSize(53,53)
         else
             if dragon then
-                s.bg:SetVertexColor(.61,.32,.22,.64)
-                s.label:SetTextColor(1,.8,.55)
+                s.bg:SetVertexColor(.59,.31,.74,.53)
+                s.label:SetTextColor(.96,.90,.83)
             elseif original then
                 s.bg:SetVertexColor(.29,.38,.48)
                 s.label:SetTextColor(.96,.97,1)
@@ -181,7 +195,8 @@ local function selectSlot(index)
             s.icon:SetSize(47,47)
         end
     end
-    center:SetTextColor(1,index==0 and 1 or .82,index==0 and 1 or .36)
+    if dragon and index~=0 then center:SetTextColor(.95,.81,.61)
+    else center:SetTextColor(1,index==0 and 1 or .82,index==0 and 1 or .36) end
 end
 
 function ns.viewButton(parent,name,icon,title,action)
@@ -232,6 +247,13 @@ local function showPage(page)
         speakers[i]:SetShown(home and pins[i]~=nil and ns.hasVoice(pins[i].token))
         if pins[i] then glyph(t,pins[i].icon) end
     end
+    if ns.dragonTheme() then
+        logo:SetTexture(ns.art("Hub"))
+        logo:SetSize(109,45)
+    else
+        logo:SetTexture(ns.art("Icon"))
+        logo:SetSize(41,41)
+    end
     logo:SetPoint("CENTER",0,home and 0 or 10)
     center:SetText(ns.L[2])
     for i,s in ipairs(slots) do
@@ -243,8 +265,9 @@ local function showPage(page)
         s.badge:SetShown(item~=nil and item.pin~=nil and page~=favorites)
         if item then
             local angle = (i-1)*2*math.pi/#page
-            local x,y = 136*math.sin(angle),136*math.cos(angle)
-            local diameter=ns.dragonTheme() and 405 or 440
+            local distance=ns.dragonTheme() and (i==1 and 116 or 128) or 136
+            local x,y = distance*math.sin(angle),distance*math.cos(angle)
+            local diameter=ns.dragonTheme() and 387 or 440
             s.bg:SetSize(diameter,diameter)
             s.bg:SetTexture(ns.art("Sector"..math.max(2,#page)))
             s.bg:SetRotation(-angle)
@@ -285,7 +308,8 @@ local function hit(x,y)
         end
         return 0
     end
-    if r>200*200 then return not EmoteWheelDB.wheelLocked and r<=radius*radius and -2 or -1 end
+    local edge=ns.dragonTheme() and 178 or 200
+    if r>edge*edge then return not EmoteWheelDB.wheelLocked and r<=radius*radius and -2 or -1 end
     local angle=math.atan2(x,y)
     if #current==1 and math.abs(angle)>math.pi/2 then return -1 end
     return math.floor(angle*#current/(2*math.pi)+.5)%#current+1
