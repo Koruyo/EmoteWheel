@@ -398,7 +398,7 @@ function ns.showWheelPreview(panel)
     preview:Show()
 end
 
-function EmoteWheel_Toggle()
+function ns.openWheel()
     if wheel:IsShown() then return end
     ns.hideWheelPreview()
     if EmoteWheelList then EmoteWheelList:Hide() end
@@ -417,13 +417,26 @@ function EmoteWheel_Toggle()
     local dx,dy=x/scale-cx,y/scale-cy
     closeArmed=dx*dx+dy*dy<=closeDistance*closeDistance
     wheel:Show()
+    EmoteWheelDB.lastView="wheel"
 end
+
+-- Keep the existing binding ID and share the preference with the minimap.
+function EmoteWheel_Toggle()
+    if EmoteWheelDB.lastView=="list" then
+        ns.openList()
+    else
+        ns.openWheel()
+    end
+end
+
 SLASH_EMOTEWHEEL1="/ew"
 SLASH_EMOTEWHEEL2="/emotewheel"
 SlashCmdList.EMOTEWHEEL=function(msg)
     local cmd=msg:lower()
     if cmd=="list" then
         ns.toggleList()
+    elseif cmd=="wheel" then
+        ns.openWheel()
     elseif cmd=="settings" then
         ns.toggleSettings()
     elseif cmd=="map" then

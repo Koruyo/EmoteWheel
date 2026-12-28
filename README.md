@@ -7,8 +7,8 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 ## Installation
 
 1. [EmoteWheel herunterladen](https://github.com/Koruyo/EmoteWheel/releases/latest). Die ZIP aus den Release-Dateien entpacken und den Ordner `EmoteWheel` nach `_forever_/Interface/AddOns/` kopieren.
-2. WoW neu starten. Rechtsklick auf das Minimap-Symbol oder `/ew settings` öffnet die Einstellungen. Neben **Emote-Rad öffnen** auf **Belegen** klicken und die gewünschte Taste drücken.
-3. Taste einmal drücken, das Minimap-Symbol anklicken oder `/ew` eingeben. Das Rad öffnet sich am Mauszeiger und bleibt am Bildschirmrand sichtbar.
+2. WoW neu starten. Rechtsklick auf das Minimap-Symbol oder `/ew settings` öffnet die Einstellungen. Neben **Emote-Menü öffnen** auf **Belegen** klicken und die gewünschte Taste drücken.
+3. Taste einmal drücken, das Minimap-Symbol anklicken oder `/ew` eingeben. Beim ersten Öffnen erscheint das Rad am Mauszeiger. Danach öffnen die Taste, ein Linksklick auf das Minimap-Symbol und `/ew` die zuletzt verwendete Ansicht. Die Auswahl gilt accountweit und bleibt nach einem Neustart erhalten.
 
 **Linksklick** führt ein Emote aus. Das Rad bleibt auf derselben Seite offen, auch bei Favoriten. Im Untermenü führt ein **Rechtsklick im Rad** oder ein Klick auf die Mitte eine Ebene zurück.
 
@@ -18,7 +18,7 @@ Das Minimap-Symbol lässt sich ziehen. Rechtsklick öffnet die Einstellungen. `/
 
 ## Listenansicht
 
-Das **Listensymbol unten im Hauptrad** oder `/ew list` öffnet die Übersicht. Das **Radsymbol links oben** bringt dich zurück. Mit Mausrad oder Pfeilen blätterst du durch die Treffer.
+Das **Listensymbol unten im Hauptrad** oder `/ew list` öffnet die Übersicht. Das **Radsymbol links oben** oder `/ew wheel` bringt dich zurück. Die Live-Vorschau in den Einstellungen ändert deine Auswahl nicht. Mit Mausrad oder Pfeilen blätterst du durch die Treffer.
 
 - Suche nach Namen, Emote-Kennung, lokalisiertem Befehl oder Kategorie. Die Suche lässt sich mit Kategorie, Untergruppe, Favoriten und **WoW-Ton** kombinieren.
 - Klicke auf eine Zeile, um das Emote auszuführen. Ein Klick auf den Stern fügt es den Favoriten im Rad hinzu oder entfernt es. **Zurücksetzen** löscht die Filter.
@@ -32,7 +32,7 @@ Unter **Einstellungen → Radgröße** lässt sich das gesamte Rad von 60 bis 16
 
 ## Tastaturbelegung
 
-Für **Emote-Rad öffnen** und **Soundeinstellungen** kannst du jeweils zwei Tasten direkt im Addon festlegen. Klicke auf das gewünschte Feld und drücke eine Taste oder eine Kombination wie Alt + E. Auch die mittlere Maustaste und seitliche Maustasten werden unterstützt.
+Für **Emote-Menü öffnen** und **Soundeinstellungen** kannst du jeweils zwei Tasten direkt im Addon festlegen. Klicke auf das gewünschte Feld und drücke eine Taste oder eine Kombination wie Alt + E. Auch die mittlere Maustaste und seitliche Maustasten werden unterstützt.
 
 **Esc** bricht die Eingabe ab. **Rechtsklick** auf eine Belegung entfernt sie. Belegte Tasten werden nicht überschrieben. Änderungen sind außerhalb des Kampfes möglich und werden sofort in der aktiven WoW-Tastaturbelegung gespeichert. Unter **Optionen → Tastaturbelegung → AddOns → EmoteWheel** findest du dieselben Einträge.
 

@@ -14,16 +14,16 @@ local titles = {
     zhTW="問候|見面|告別|禮貌|讚揚|娛樂|笑聲|慶祝|玩笑|動物|親密|浪漫|親近|安慰|害羞|情緒|喜悅|驚訝|悲傷|恐懼|不滿|交談|回答|說話|思考|眼神|請求|隊伍|進攻|防禦|指揮|旅行|衝突|威脅|嘲弄|打鬧|憤怒|動作|姿勢|手勢|飲食|健康|疲勞|習慣",
 }
 local labels = {
-    enUS={"Open emote wheel","Back","Close","More","Left click to open • Drag to move","Right click for settings"},
-    deDE={"Emote-Rad öffnen","Zurück","Schließen","Weitere","Linksklick öffnet das Rad • Ziehen verschiebt das Symbol","Rechtsklick öffnet die Einstellungen"},
-    frFR={"Ouvrir la roue","Retour","Fermer","Autres","Clic gauche pour ouvrir • Glisser pour déplacer","Clic droit pour les réglages audio"},
-    esES={"Abrir rueda de gestos","Volver","Cerrar","Más","Clic izquierdo para abrir • Arrastra para mover","Clic derecho para ajustar el sonido"},
-    itIT={"Apri ruota","Indietro","Chiudi","Altro","Clic sinistro per aprire • Trascina per spostare","Clic destro per le impostazioni audio"},
-    ptBR={"Abrir roda de gestos","Voltar","Fechar","Mais","Clique esquerdo para abrir • Arraste para mover","Clique direito para configurar o som"},
-    ruRU={"Открыть колесо","Назад","Закрыть","Ещё","ЛКМ открывает • Перетащите для перемещения","ПКМ открывает настройки звука"},
-    koKR={"감정표현 휠 열기","뒤로","닫기","기타","왼쪽 클릭으로 열기 • 드래그로 이동","오른쪽 클릭으로 소리 설정 열기"},
-    zhCN={"打开表情轮盘","返回","关闭","更多","左键打开 • 拖动移动","右键打开音效设置"},
-    zhTW={"開啟表情輪盤","返回","關閉","更多","左鍵開啟 • 拖曳移動","右鍵開啟音效設定"},
+    enUS={"Open emote menu","Back","Close","More","Left click to open • Drag to move","Right click for settings"},
+    deDE={"Emote-Menü öffnen","Zurück","Schließen","Weitere","Linksklick öffnet das Menü • Ziehen verschiebt das Symbol","Rechtsklick öffnet die Einstellungen"},
+    frFR={"Ouvrir les émotes","Retour","Fermer","Autres","Clic gauche pour ouvrir • Glisser pour déplacer","Clic droit pour les réglages audio"},
+    esES={"Abrir menú de gestos","Volver","Cerrar","Más","Clic izquierdo para abrir • Arrastra para mover","Clic derecho para ajustar el sonido"},
+    itIT={"Apri menu gesti","Indietro","Chiudi","Altro","Clic sinistro per aprire • Trascina per spostare","Clic destro per le impostazioni audio"},
+    ptBR={"Abrir menu de gestos","Voltar","Fechar","Mais","Clique esquerdo para abrir • Arraste para mover","Clique direito para configurar o som"},
+    ruRU={"Открыть меню эмоций","Назад","Закрыть","Ещё","ЛКМ открывает • Перетащите для перемещения","ПКМ открывает настройки звука"},
+    koKR={"감정표현 메뉴 열기","뒤로","닫기","기타","왼쪽 클릭으로 열기 • 드래그로 이동","오른쪽 클릭으로 소리 설정 열기"},
+    zhCN={"打开表情菜单","返回","关闭","更多","左键打开 • 拖动移动","右键打开音效设置"},
+    zhTW={"開啟表情選單","返回","關閉","更多","左鍵開啟 • 拖曳移動","右鍵開啟音效設定"},
 }
 ns.L = labels[locale] or labels.enUS
 BINDING_HEADER_EMOTEWHEEL = "EmoteWheel"

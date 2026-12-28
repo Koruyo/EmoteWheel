@@ -80,7 +80,7 @@ local function createList()
     table.insert(UISpecialFrames,"EmoteWheelList")
     local close=CreateFrame("Button",nil,frame,"UIPanelCloseButton")
     close:SetPoint("TOPRIGHT",-4,-4)
-    local back=ns.viewButton(frame,"EmoteWheelRadialButton","Radial",L[2],EmoteWheel_Toggle)
+    local back=ns.viewButton(frame,"EmoteWheelRadialButton","Radial",L[2],ns.openWheel)
     back:SetPoint("TOPLEFT",16,-9)
     label(frame,"|cff42e1ccEmote|rWheel  •  "..L[1],56,16,300,"GameFontNormalLarge")
     local count=label(frame,"",425,18,135,"GameFontNormal")
@@ -263,10 +263,15 @@ local function createList()
     return frame
 end
 
-function ns.toggleList()
+function ns.openList()
     if not panel then panel=createList() end
-    if panel:IsShown() then panel:Hide() return end
+    if panel:IsShown() then return end
     EmoteWheelFrame:Hide()
     if EmoteWheelSettings then EmoteWheelSettings:Hide() end
     panel:Show()
+    EmoteWheelDB.lastView="list"
+end
+
+function ns.toggleList()
+    if panel and panel:IsShown() then panel:Hide() else ns.openList() end
 end
