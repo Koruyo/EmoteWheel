@@ -59,21 +59,51 @@ end
 local function createPanel()
     local frame=CreateFrame("Frame","EmoteWheelSettings",UIParent,"BackdropTemplate")
     frame:Hide()
-    frame:SetSize(554,664)
-    frame:SetPoint("CENTER",UIParent,"CENTER",ns.settingsOffset(554,ns.maxSize),0)
+    local compactHeight,soundHeight=274,472
+    frame:SetSize(554,compactHeight)
+    frame:SetPoint("TOP",UIParent,"CENTER",ns.settingsOffset(554,ns.maxSize),soundHeight/2)
     frame:SetFrameStrata("DIALOG")
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
     frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")
     frame:SetScript("OnDragStart",frame.StartMoving)
-    frame:SetScript("OnDragStop",frame.StopMovingOrSizing)
+    frame:SetScript("OnDragStop",function(self)
+        self:StopMovingOrSizing()
+        -- Keep the tab bar in place when the sound list expands downwards.
+        local x=self:GetCenter()
+        local y=self:GetTop()
+        self:ClearAllPoints()
+        self:SetPoint("TOP",UIParent,"BOTTOMLEFT",x,y)
+    end)
     ns.styleDialog(frame,"EmoteWheel")
     table.insert(UISpecialFrames,"EmoteWheelSettings")
-    local master=check(frame,18,25,function(on) ns.setMuted(not on) end)
-    label(frame,L[1],48,33)
-    local map=check(frame,278,25,function(on) ns.setMapShown(on) end,"EmoteWheelShowMinimap")
-    label(frame,ns.mapText[1],308,33)
+    local pagesByTab,tabs={},{}
+    local function section(name)
+        local page=CreateFrame("Frame","EmoteWheelSettings"..name,frame)
+        page:SetAllPoints(frame)
+        page:Hide()
+        pagesByTab[#pagesByTab+1]=page
+        return page
+    end
+    local general=section("General")
+    local design=section("Design")
+    local sounds=section("Sounds")
+    local activeTab
+    local rule=frame:CreateTexture(nil,"ARTWORK")
+    rule:SetPoint("TOP",0,-64)
+    rule:SetSize(514,1)
+    ns.onTheme(function(original)
+        if original then rule:SetColorTexture(.26,.88,.8,.55)
+        else rule:SetColorTexture(1,.82,.36,.5) end
+    end)
+
+    local map=check(general,18,73,function(on) ns.setMapShown(on) end,"EmoteWheelShowMinimap")
+    label(general,ns.mapText[1],48,81,"GameFontNormal")
+    local explanation=label(general,ns.mapText[3],48,103,"GameFontHighlightSmall")
+    explanation:SetWidth(480)
+    explanation:SetJustifyH("LEFT")
+    explanation:SetMaxLines(3)
     map:SetScript("OnEnter",function(self)
         GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
         GameTooltip:AddLine(ns.mapText[1],1,.82,.36)
@@ -81,14 +111,14 @@ local function createPanel()
         GameTooltip:Show()
     end)
     map:SetScript("OnLeave",function() GameTooltip:Hide() end)
-    local lock=check(frame,18,139,function(on)
+    local lock=check(design,18,218,function(on)
         EmoteWheelDB.wheelLocked=on
         ns.refreshSettings()
     end,"EmoteWheelLock")
-    label(frame,ns.lockText,48,147)
-    label(frame,ns.themeText[1],22,181,"GameFontNormal")
+    label(design,ns.lockText,48,226)
+    label(design,ns.themeText[1],22,84,"GameFontNormal")
     local function themeOption(x,width,text,id)
-        local b=button(frame,text,x,174,width,function()
+        local b=button(design,text,x,77,width,function()
             EmoteWheelDB.theme=id
             ns.hideWheelPreview()
             ns.applyTheme()
@@ -102,9 +132,9 @@ local function createPanel()
     local wow=themeOption(158,161,"WoW","wow")
     local original=themeOption(325,209,ns.themeText[2],"original")
     local position=ns.positionText
-    label(frame,position[1],22,213,"GameFontNormal")
+    label(design,position[1],22,120,"GameFontNormal")
     local function option(x,width,text,atCursor)
-        return button(frame,text,x,206,width,function()
+        return button(design,text,x,113,width,function()
             EmoteWheelDB.openAtCursor=atCursor
             ns.refreshSettings()
         end)
@@ -119,7 +149,7 @@ local function createPanel()
     end
     local hovering,dragging=false,false
     local function wheelSlider(name,title,y,min,max,initial,field)
-        local slider=percentSlider(frame,name,title,y,min,max,5,initial,function(value)
+        local slider=percentSlider(design,name,title,y,min,max,5,initial,function(value)
             EmoteWheelDB[field]=value
             if hovering or dragging then ns.showWheelPreview(frame) end
         end)
@@ -144,44 +174,47 @@ local function createPanel()
             end
         end)
     end
-    wheelSlider("EmoteWheelSize",ns.wheelSizeLabel,245,ns.minSize,ns.maxSize,ns.wheelSize(),"wheelSize")
-    wheelSlider("EmoteWheelTransparency",ns.transparencyLabel,277,0,90,ns.transparency(),"transparency")
-    percentSlider(frame,"EmoteWheelVolume",L[2],309,0,100,10,ns.volume(),function(level)
+    wheelSlider("EmoteWheelSize",ns.wheelSizeLabel,157,ns.minSize,ns.maxSize,ns.wheelSize(),"wheelSize")
+    wheelSlider("EmoteWheelTransparency",ns.transparencyLabel,193,0,90,ns.transparency(),"transparency")
+
+    local master=check(sounds,18,71,function(on) ns.setMuted(not on) end)
+    label(sounds,L[1],48,79)
+    percentSlider(sounds,"EmoteWheelVolume",L[2],111,0,100,10,ns.volume(),function(level)
         if level==ns.volume() then return end
         ns.stopEffect()
         EmoteWheelDB.volume=level
         ns.refreshSettings()
     end)
-    local search=CreateFrame("EditBox","EmoteWheelSoundSearch",frame,"InputBoxTemplate")
+    local search=CreateFrame("EditBox","EmoteWheelSoundSearch",sounds,"InputBoxTemplate")
     search:SetSize(496,28)
-    search:SetPoint("TOPLEFT",30,-337)
+    search:SetPoint("TOPLEFT",30,-139)
     search:SetAutoFocus(false)
     local hint=label(search,L[3],2,8,"GameFontDisable")
     search:SetScript("OnEscapePressed",function(self) self:SetText("") self:ClearFocus() end)
     search:SetScript("OnEnterPressed",function(self) self:ClearFocus() end)
 
-    local resetHotkeys=ns.createHotkeys(frame,search,label)
+    local resetHotkeys=ns.createHotkeys(general,search,label)
     frame:SetScript("OnShow",function() resetHotkeys() end)
     local all,filtered,rows=ns.soundList(),{},{}
     local page,pages=1,1
-    local status=label(frame,"",0,0,"GameFontNormal")
+    local status=label(sounds,"",0,0,"GameFontNormal")
     status:ClearAllPoints()
     status:SetPoint("BOTTOM",0,23)
-    local empty=label(frame,L[5],26,395)
+    local empty=label(sounds,L[5],26,197)
     local function turn(delta)
         page=math.max(1,math.min(pages,page+delta))
         ns.refreshSettings()
     end
-    local prev=button(frame,"<",18,621,58,function() turn(-1) end)
-    local nextPage=button(frame,">",478,621,58,function() turn(1) end)
-    frame:EnableMouseWheel(true)
-    frame:SetScript("OnMouseWheel",function(_,delta) turn(delta>0 and -1 or 1) end)
+    local prev=button(sounds,"<",18,429,58,function() turn(-1) end)
+    local nextPage=button(sounds,">",478,429,58,function() turn(1) end)
+    sounds:EnableMouseWheel(true)
+    sounds:SetScript("OnMouseWheel",function(_,delta) turn(delta>0 and -1 or 1) end)
 
     for i=1,rowsPerPage do
-        local row=CreateFrame("Frame",nil,frame)
+        local row=CreateFrame("Frame",nil,sounds)
         rows[i]=row
         row:SetSize(518,39)
-        row:SetPoint("TOPLEFT",18,-372-(i-1)*41)
+        row:SetPoint("TOPLEFT",18,-174-(i-1)*41)
         ns.styleRow(row,i)
         row.check=check(row,3,5,function(on)
             ns.setEnabled(row.item.id,on)
@@ -260,15 +293,30 @@ local function createPanel()
         ns.refreshSettings()
     end
     search:SetScript("OnTextChanged",filter)
-    frame:SetScript("OnHide",function()
+    local function clearInteraction()
         hovering,dragging=false,false
         ns.hideWheelPreview()
         resetHotkeys()
         ns.stopEffect()
         search:ClearFocus()
         GameTooltip:Hide()
-    end)
+    end
+    frame:SetScript("OnHide",clearInteraction)
+    local function selectTab(index)
+        if activeTab==index then return end
+        if activeTab then clearInteraction() end
+        activeTab=index
+        frame:SetHeight(pagesByTab[index]==sounds and soundHeight or compactHeight)
+        for i,sectionFrame in ipairs(pagesByTab) do
+            sectionFrame:SetShown(i==index)
+            mark(tabs[i],ns.settingsTabs[i],i==index)
+        end
+    end
+    for i,title in ipairs(ns.settingsTabs) do
+        tabs[i]=button(frame,title,18+(i-1)*175,30,168,function() selectTab(i) end)
+    end
     filter()
+    selectTab(1)
     return frame
 end
 

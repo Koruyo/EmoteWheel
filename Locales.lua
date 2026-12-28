@@ -102,13 +102,6 @@ ns.soundNames={}
 local nextName=(soundNames[locale] or soundNames.enUS):gmatch("[^|]+")
 for id in ids:gmatch("%S+") do ns.soundNames[id]=nextName() end
 
-local settingsBinding = {
-    enUS="Sound settings", deDE="Soundeinstellungen", frFR="Réglages audio",
-    esES="Ajustes de sonido", itIT="Impostazioni audio", ptBR="Configurações de som",
-    ruRU="Настройки звука", koKR="소리 설정", zhCN="音效设置", zhTW="音效設定",
-}
-BINDING_NAME_EMOTEWHEEL_SETTINGS=settingsBinding[locale] or settingsBinding.enUS
-
 local keyText = {
     enUS={"Bind key","Click to assign • Right-click to clear","Press a key • Esc to cancel","Already bound to %s","Unavailable in combat","Key unavailable"},
     deDE={"Belegen","Klick zum Belegen • Rechtsklick zum Entfernen","Taste drücken • Esc zum Abbrechen","Bereits belegt durch %s","Im Kampf nicht verfügbar","Taste nicht verfügbar"},
@@ -237,3 +230,14 @@ local themes={
     zhCN={"主题","原版"}, zhTW={"主題","原版"},
 }
 ns.themeText=themes[locale] or themes.enUS
+
+local tabs={
+    enUS={"General","Sounds","Settings"}, deDE={"Allgemein","Sounds","Einstellungen"},
+    frFR={"Général","Sons","Paramètres"}, esES={"General","Sonidos","Ajustes"},
+    itIT={"Generale","Suoni","Impostazioni"}, ptBR={"Geral","Sons","Configurações"},
+    ruRU={"Общие","Звуки","Настройки"}, koKR={"일반","소리","설정"},
+    zhCN={"常规","音效","设置"}, zhTW={"一般","音效","設定"},
+}
+local tabText=tabs[locale] or tabs.enUS
+ns.settingsTabs={tabText[1],ns.themeText[1],tabText[2]}
+BINDING_NAME_EMOTEWHEEL_SETTINGS=tabText[3]

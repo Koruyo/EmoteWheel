@@ -27,7 +27,7 @@ end
 function ns.createHotkeys(panel,search,label)
     local fields={}
     local active
-    local hint=label(panel,L[2],22,118,"GameFontHighlightSmall")
+    local hint=label(panel,L[2],22,232,"GameFontHighlightSmall")
     hint:SetWidth(510)
     hint:SetMaxLines(1)
     hint:SetJustifyH("LEFT")
@@ -80,7 +80,7 @@ function ns.createHotkeys(panel,search,label)
     end)
 
     for i,action in ipairs({"EMOTEWHEEL_TOGGLE","EMOTEWHEEL_SETTINGS"}) do
-        local y=55+(i-1)*30
+        local y=157+(i-1)*35
         label(panel,_G["BINDING_NAME_"..action],22,y+6)
         for slot=1,2 do
             local field=CreateFrame("Button",nil,panel,"UIPanelButtonTemplate")

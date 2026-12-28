@@ -22,7 +22,7 @@ for _,locale in ipairs({"enUS","deDE","frFR","itIT","esES","esMX","ptBR","ruRU",
     local root=ns.build()
     local names=0
     for _ in pairs(ns.soundNames) do names=names+1 end
-    assert(names==52 and #ns.settingsText==5 and #ns.mapText==3 and #ns.positionText==3 and ns.lockText and #ns.themeText==2)
+    assert(names==52 and #ns.settingsText==5 and #ns.mapText==3 and #ns.positionText==3 and ns.lockText and #ns.themeText==2 and #ns.settingsTabs==3)
     assert(#root==8 and #ns.L==6 and #ns.favText==4)
     assert(root[8].children[6].label~="Habits" or lang=="enUS")
 end
@@ -69,6 +69,7 @@ local methods={
     SetParent=function(self,parent) self.parent=parent end,
     SetScale=function(self,s) self.scale=s end,
     GetScale=function(self) return self.scale end,
+    SetHeight=function(self,h) self.height=h end,
     SetSize=function(self,w,h) self.width,self.height=w,h end,
     SetPoint=function(self,_,relative,anchor,a,b)
         if type(relative)=="number" then a,b=relative,anchor end
@@ -369,9 +370,23 @@ assert(not played)
 -- Exercise the minimap callback and real controls against the frame stubs.
 EmoteWheelMinimapButton:OnClick("RightButton")
 assert(EmoteWheelSettings:IsShown() and not wheel:IsShown())
+local general,design,sounds=EmoteWheelSettingsGeneral,EmoteWheelSettingsDesign,EmoteWheelSettingsSounds
+local function tab(title)
+    for _,f in ipairs(frames) do
+        if f.parent==EmoteWheelSettings and f.kind=="Button" and rawget(f,"text") and f.text:find(title,1,true) then
+            f:OnClick()
+            assert(f.text:find("|cffffd36b",1,true))
+            return
+        end
+    end
+    error(title)
+end
+assert(general:IsShown() and not design:IsShown() and not sounds:IsShown())
+tab("Sounds")
+assert(sounds:IsShown() and not general:IsShown() and not design:IsShown())
 local function firstRow()
     for _,f in ipairs(frames) do
-        if f.parent==EmoteWheelSettings and rawget(f,"item") then return f end
+        if f.parent==sounds and rawget(f,"item") then return f end
     end
 end
 local search=EmoteWheelSoundSearch
@@ -412,14 +427,28 @@ assert(path=="Media/Sounds/70/bark.ogg")
 search:SetText("Bellen")
 search:OnTextChanged()
 assert(firstRow().item.id=="bark")
+firstRow().preview:OnClick()
+stopped=false
+tab("Design")
+assert(stopped and EmoteWheelSettings.height==274)
+tab("Sounds")
+assert(EmoteWheelSettings.height==472 and search:GetText()=="Bellen" and firstRow().item.id=="bark")
 search:SetText("___")
 search:OnTextChanged()
 assert(not firstRow())
 search:SetText("")
 search:OnTextChanged()
+tab("Design")
+assert(design:IsShown() and not general:IsShown() and not sounds:IsShown())
+tab("Sounds")
 local startId=firstRow().item.id
-EmoteWheelSettings:OnMouseWheel(-1)
+sounds:OnMouseWheel(-1)
 assert(firstRow().item.id~=startId)
+local pageTwo=firstRow().item.id
+tab("Allgemein")
+tab("Sounds")
+assert(firstRow().item.id==pageTwo)
+tab("Allgemein")
 SlashCmdList.EMOTEWHEEL("settings")
 assert(not EmoteWheelSettings:IsShown())
 SlashCmdList.EMOTEWHEEL("settings")
@@ -474,7 +503,7 @@ secondary:OnClick("RightButton")
 assert(GetBindingAction("BUTTON4")=="" and primary.text=="ALT-E" and saves==4)
 primary:OnClick("LeftButton")
 combat=true
-EmoteWheelSettings:OnEvent("PLAYER_REGEN_DISABLED")
+general:OnEvent("PLAYER_REGEN_DISABLED")
 assert(not capture:IsShown())
 primary:OnClick("RightButton")
 assert(saves==4 and primary.text=="ALT-E")
@@ -483,7 +512,7 @@ primary:OnClick("LeftButton")
 EmoteWheelSettings:Hide()
 assert(not capture:IsShown() and saves==4)
 SetBinding("F5","EMOTEWHEEL_TOGGLE")
-EmoteWheelSettings:OnEvent("UPDATE_BINDINGS")
+general:OnEvent("UPDATE_BINDINGS")
 assert(secondary.text=="F5")
 print("OK: hotkeys, modifiers, mouse, save, conflict, rollback, cancel, combat, external changes")
 
@@ -530,9 +559,16 @@ local panel,slider=EmoteWheelSettings,EmoteWheelSize
 panel.GetWidth=function() return 554 end
 panel.x,panel.y=640+ns.settingsOffset(554,160),360
 panel:Show()
+tab("Design")
 performed,played=nil,nil
 slider:OnEnter()
 local preview=EmoteWheelPreview
+assert(preview:IsShown())
+tab("Allgemein")
+assert(not preview:IsShown() and disk.parent==wheel)
+tab("Design")
+slider:OnEnter()
+print("OK: settings tabs, sound search and page, preview cleanup, compact height")
 assert(preview:IsShown() and disk.parent==preview and not wheel:IsShown())
 slider:OnMouseDown("LeftButton")
 slider:OnLeave()
@@ -739,6 +775,7 @@ print("OK: list filters, search, page, reload, missing groups, page clamping and
 
 -- The minimap checkbox and slash command must stay in sync without a broker.
 ns.toggleSettings()
+tab("Allgemein")
 local map=EmoteWheelShowMinimap
 assert(not map:GetChecked() and EmoteWheelDB.hide)
 map:SetChecked(true)
@@ -914,8 +951,9 @@ print("OK: live resize, slider sync, edge drag, submenu, saved center, reset and
 
 local function choosePosition(text)
     gear:OnClick()
+    tab("Design")
     for _,f in ipairs(frames) do
-        if f.parent==panel and f.kind=="Button" and rawget(f,"text")==text then
+        if f.parent==design and f.kind=="Button" and rawget(f,"text")==text then
             f:OnClick()
             assert(f.text:find("|cffffd36b",1,true))
             panel:Hide()
@@ -955,7 +993,7 @@ lock:OnClick()
 assert(EmoteWheelDB.wheelLocked and not slider.enabled)
 local choices=0
 for _,f in ipairs(frames) do
-    if f.parent==panel and f.kind=="Button" and rawget(f,"text") and
+    if f.parent==design and f.kind=="Button" and rawget(f,"text") and
         (f.text:find("Am Mauszeiger") or f.text:find("Gespeicherte Position")) then
         assert(not f.enabled)
         choices=choices+1
@@ -1007,7 +1045,7 @@ print("OK: settings and list use the client dialog theme")
 gear:OnClick()
 local function switch(text,id)
     for _,f in ipairs(frames) do
-        if f.parent==panel and f.kind=="Button" and rawget(f,"text")==text then
+        if f.parent==design and f.kind=="Button" and rawget(f,"text")==text then
             f:OnEnter()
             f:OnClick()
             assert(EmoteWheelDB.theme==id and preview:IsShown())

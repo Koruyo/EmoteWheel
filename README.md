@@ -2,6 +2,16 @@
 
 Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der Maus eine Kategorie, eine Untergruppe und ein Emote. Erst der letzte Klick löst das Emote mit dem aktuellen WoW-Ziel aus.
 
+## Einstellungen
+
+Über das Zahnrad, einen Rechtsklick auf das Minimap-Symbol oder `/ew settings` öffnest du drei Tabs.
+
+- **Allgemein** enthält das Minimap-Symbol und die Tastenkürzel.
+- **Design** enthält die Designauswahl, Öffnungsposition, Größe, Transparenz und Sperre.
+- **Sounds** enthält den Hauptschalter, die Lautstärke, die Suche und die einzelnen Hörproben.
+
+Beim Wechsel bleiben Suchbegriff und Seite erhalten. Das Fenster merkt sich den zuletzt geöffneten Tab bis zum nächsten Neuladen der Benutzeroberfläche.
+
 Unter **Einstellungen → Design** wechselst du zwischen **WoW** (Standard) und **Original** (blau und türkis aus Version 0.18.0). Die Vorschau zeigt das gewählte Design beim Anklicken. Die Wahl gilt accountweit und wird ohne Neuladen auf Rad, Liste, Einstellungen und Minimap-Symbol angewendet.
 
 Im WoW-Design nutzen Liste und Einstellungen die Dialograhmen und Titelleisten des WoW-Clients. Das Rad hat einen genieteten Metallrand, rote Schaltflächen und eine goldene Markierung für die aktuelle Auswahl.
@@ -11,14 +21,14 @@ Im WoW-Design nutzen Liste und Einstellungen die Dialograhmen und Titelleisten d
 ## Installation
 
 1. [EmoteWheel herunterladen](https://github.com/Koruyo/EmoteWheel/releases/latest). Die ZIP aus den Release-Dateien entpacken und den Ordner `EmoteWheel` nach `_forever_/Interface/AddOns/` kopieren.
-2. WoW neu starten. Rechtsklick auf das Minimap-Symbol oder `/ew settings` öffnet die Einstellungen. Neben **Emote-Menü öffnen** auf **Belegen** klicken und die gewünschte Taste drücken.
+2. WoW neu starten. Rechtsklick auf das Minimap-Symbol oder `/ew settings` öffnet die Einstellungen. Im Tab **Allgemein** neben **Emote-Menü öffnen** auf **Belegen** klicken und die gewünschte Taste drücken.
 3. Taste einmal drücken, das Minimap-Symbol anklicken oder `/ew` eingeben. Beim ersten Öffnen erscheint das Rad am Mauszeiger. Danach öffnen die Taste, ein Linksklick auf das Minimap-Symbol und `/ew` die zuletzt verwendete Ansicht. Die Auswahl gilt accountweit und bleibt nach einem Neustart erhalten.
 
 **Linksklick** führt ein Emote aus. Das Rad bleibt auf derselben Seite offen, auch bei Favoriten. Im Untermenü führt ein **Rechtsklick im Rad** oder ein Klick auf die Mitte eine Ebene zurück.
 
 **Unten links** öffnet das Zahnrad die Einstellungen. **Unten rechts** kannst du mit gedrückter linker Maustaste die Größe ändern. Der Regler in den Einstellungen übernimmt die Änderung.
 
-**Verschieben** kannst du das Rad am metallenen Außenrand. Die Position bleibt accountweit gespeichert. Unter **Einstellungen → Rad öffnen** wählst du **Am Mauszeiger** oder **Gespeicherte Position**. Ohne gespeicherten Platz startet das Rad bei der zweiten Option in der Bildschirmmitte. Bis zur ersten ausdrücklichen Auswahl wechselt das Rad beim Verschieben wie bisher zur gespeicherten Position. Danach bleibt deine Auswahl auch beim Verschieben erhalten.
+**Verschieben** kannst du das Rad am metallenen Außenrand. Die Position bleibt accountweit gespeichert. Unter **Einstellungen → Design → Rad öffnen** wählst du **Am Mauszeiger** oder **Gespeicherte Position**. Ohne gespeicherten Platz startet das Rad bei der zweiten Option in der Bildschirmmitte. Bis zur ersten ausdrücklichen Auswahl wechselt das Rad beim Verschieben wie bisher zur gespeicherten Position. Danach bleibt deine Auswahl auch beim Verschieben erhalten.
 
 **Umschalt + Linksklick auf den Rand** wechselt zu **Am Mauszeiger**. Der gespeicherte Platz bleibt erhalten.
 
@@ -28,7 +38,7 @@ Mit **Position und Größe des Rads sperren** in den Einstellungen schützt du d
 
 ## Minimap und Broker-Leisten
 
-Über **`/ew settings` → Minimap-Symbol** oder `/ew map` blendest du das Symbol ein und aus. Die Position und Sichtbarkeit werden accountweit gespeichert. Linksklick öffnet die letzte Ansicht, Rechtsklick die Einstellungen.
+Über **`/ew settings` → Allgemein → Minimap-Symbol** oder `/ew map` blendest du das Symbol ein und aus. Die Position und Sichtbarkeit werden accountweit gespeichert. Linksklick öffnet die letzte Ansicht, Rechtsklick die Einstellungen.
 
 In Titan Panel, ChocolateBar, Bazooka oder EllesmereUI DataBars kannst du **EmoteWheel** als LibDataBroker-Eintrag auswählen. Die Leiste verwaltet die Platzierung. Der Eintrag bleibt auch bei ausgeblendetem Minimap-Symbol verfügbar. LibDataBroker und LibDBIcon sind optional.
 
@@ -46,11 +56,11 @@ Die Liste merkt sich Suchtext, Kategorie, Untergruppe, Favoritenfilter, WoW-Ton 
 
 **Transparenz** reicht von 0 % (deckend) bis 90 % (fast durchsichtig) in 5-Prozent-Schritten. Sie gilt für das gesamte Rad einschließlich Symbolen, Text und Favoriten. Beide Regler haben eine Live-Vorschau und speichern ihre Werte accountweit.
 
-Unter **Einstellungen → Radgröße** lässt sich das gesamte Rad von 60 bis 160 % in 5-Prozent-Schritten skalieren. 100 % entspricht der ursprünglichen Größe. Sobald die Maus über dem Regler liegt, erscheint neben den Einstellungen eine Vorschau mit deinen Favoriten. Sie folgt dem Regler in Echtzeit und verschwindet, wenn du den Regler nach dem Ziehen verlässt. Die Größe wird accountweit gespeichert. Bei wenig Platz begrenzt das Addon die Größe automatisch, damit das Rad vollständig sichtbar bleibt.
+Unter **Einstellungen → Design → Radgröße** lässt sich das gesamte Rad von 60 bis 160 % in 5-Prozent-Schritten skalieren. 100 % entspricht der ursprünglichen Größe. Sobald die Maus über dem Regler liegt, erscheint neben den Einstellungen eine Vorschau mit deinen Favoriten. Sie folgt dem Regler in Echtzeit und verschwindet, wenn du den Regler nach dem Ziehen verlässt. Die Größe wird accountweit gespeichert. Bei wenig Platz begrenzt das Addon die Größe automatisch, damit das Rad vollständig sichtbar bleibt.
 
 ## Tastaturbelegung
 
-Für **Emote-Menü öffnen** und **Soundeinstellungen** kannst du jeweils zwei Tasten direkt im Addon festlegen. Klicke auf das gewünschte Feld und drücke eine Taste oder eine Kombination wie Alt + E. Auch die mittlere Maustaste und seitliche Maustasten werden unterstützt.
+Für **Emote-Menü öffnen** und **Einstellungen** kannst du jeweils zwei Tasten direkt im Addon festlegen. Klicke auf das gewünschte Feld und drücke eine Taste oder eine Kombination wie Alt + E. Auch die mittlere Maustaste und seitliche Maustasten werden unterstützt.
 
 **Esc** bricht die Eingabe ab. **Rechtsklick** auf eine Belegung entfernt sie. Belegte Tasten werden nicht überschrieben. Änderungen sind außerhalb des Kampfes möglich und werden sofort in der aktiven WoW-Tastaturbelegung gespeichert. Unter **Optionen → Tastaturbelegung → AddOns → EmoteWheel** findest du dieselben Einträge.
 
@@ -67,7 +77,7 @@ Mit **Umschalt + Linksklick** auf ein Emote heftest du es an den nächsten freie
 
 ## Soundeinstellungen
 
-**Rechtsklick auf das Minimap-Symbol** oder **`/ew settings`** öffnet die Einstellungen. Änderungen werden sofort für den Account gespeichert.
+**Rechtsklick auf das Minimap-Symbol** oder **`/ew settings`** öffnet die Einstellungen. Wähle den Tab **Sounds**. Änderungen werden sofort für den Account gespeichert.
 
 - Der Regler steuert alle EmoteWheel-Effekte von 0 bis 100 % in Zehnerschritten. Die übrigen WoW-Sounds bleiben unverändert.
 - Suche nach Soundname oder Emote. Mit dem Mausrad oder den Pfeilen im Fenster blätterst du durch die Liste. Wenn du die Maus über eine Zeile hältst, siehst du die zugehörigen Emotes.
