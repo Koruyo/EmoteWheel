@@ -2,7 +2,7 @@ local _,ns=...
 local L=ns.settingsText
 local panel
 local rowsPerPage=6
-local maxSize=160
+ns.minSize,ns.maxSize=60,160
 
 local function label(parent,text,x,y,font)
     local t=parent:CreateFontString(nil,"OVERLAY",font or "GameFontHighlight")
@@ -57,7 +57,7 @@ local function createPanel()
     local frame=CreateFrame("Frame","EmoteWheelSettings",UIParent,"BackdropTemplate")
     frame:Hide()
     frame:SetSize(554,600)
-    frame:SetPoint("CENTER",UIParent,"CENTER",ns.settingsOffset(554,maxSize),0)
+    frame:SetPoint("CENTER",UIParent,"CENTER",ns.settingsOffset(554,ns.maxSize),0)
     frame:SetFrameStrata("DIALOG")
     frame:SetClampedToScreen(true)
     frame:SetMovable(true)
@@ -111,7 +111,7 @@ local function createPanel()
             end
         end)
     end
-    wheelSlider("EmoteWheelSize",ns.wheelSizeLabel,149,60,maxSize,ns.wheelSize(),"wheelSize")
+    wheelSlider("EmoteWheelSize",ns.wheelSizeLabel,149,ns.minSize,ns.maxSize,ns.wheelSize(),"wheelSize")
     wheelSlider("EmoteWheelTransparency",ns.transparencyLabel,181,0,90,ns.transparency(),"transparency")
     percentSlider(frame,"EmoteWheelVolume",L[2],213,0,100,10,ns.volume(),function(level)
         if level==ns.volume() then return end

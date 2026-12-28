@@ -27,7 +27,7 @@ local slots, history = {}, {}
 local root, current, hover
 local pins, favorites, togglePin, movePin
 local shortcuts, targets, speakers = {}, {}, {}
-local drag
+local drag, adjustment
 local ghost=texture("OVERLAY","Emotes",34)
 ghost:SetAlpha(.85)
 ghost:Hide()
@@ -77,12 +77,19 @@ local function cancelDrag()
 end
 
 wheel:SetScript("OnHide",function()
+    adjustment=nil
     cancelDrag()
     hideTip()
 end)
 
 local function hint(index)
     hideTip()
+    if index==-2 then
+        GameTooltip:SetOwner(disk,"ANCHOR_CURSOR")
+        GameTooltip:AddLine(ns.moveHint,1,.85,.45)
+        GameTooltip:Show()
+        return
+    end
     local item=entry(index)
     local title,info
     if item and item.token then
@@ -141,14 +148,18 @@ function ns.viewButton(parent,name,icon,title,action)
     button:SetScript("OnLeave",function() GameTooltip:Hide() end)
     button:SetScript("OnClick",function()
         GameTooltip:Hide()
-        action()
+        if action then action() end
     end)
     return button
 end
 
 local listButton=ns.viewButton(disk,"EmoteWheelListButton","List",ns.listText[1],function() ns.toggleList() end)
 local closeButton=ns.viewButton(disk,"EmoteWheelCloseButton","Close",ns.L[3],function() wheel:Hide() end)
--- Both corners stay inside the 80 UI-pixel exit margin even at 160%.
+local settingsButton=ns.viewButton(disk,"EmoteWheelSettingsButton","Settings",SETTINGS or OPTIONS or "Settings",ns.toggleSettings)
+local resizeButton=ns.viewButton(disk,"EmoteWheelResizeButton","Resize",ns.wheelSizeLabel)
+settingsButton:SetPoint("CENTER",-174,-174)
+resizeButton:SetPoint("CENTER",174,-174)
+-- All corners stay inside the 80 UI-pixel exit margin even at 160%.
 listButton:SetSize(32,32)
 closeButton:SetSize(32,32)
 listButton:SetPoint("CENTER",-174,174)
@@ -160,6 +171,8 @@ local function showPage(page)
     local interactive=disk:GetParent()==wheel
     listButton:SetShown(interactive)
     closeButton:SetShown(interactive)
+    settingsButton:SetShown(interactive)
+    resizeButton:SetShown(interactive)
     hub:SetShown(home and #favorites>0)
     center:SetShown(not home)
     logo:SetShown(not home or #favorites==0)
@@ -219,7 +232,7 @@ local function hit(x,y)
         end
         return 0
     end
-    if r>200*200 then return -1 end
+    if r>200*200 then return r<=radius*radius and -2 or -1 end
     local angle=math.atan2(x,y)
     if #current==1 and math.abs(angle)>math.pi/2 then return -1 end
     return math.floor(angle*#current/(2*math.pi)+.5)%#current+1
@@ -256,7 +269,87 @@ local function updateDrag(x,y)
     end
 end
 
+function ns.wheelSize()
+    return EmoteWheelDB.wheelSize or 100
+end
+
+function ns.transparency()
+    return EmoteWheelDB.transparency or 0
+end
+
+local function wheelScale(percent)
+    local diameter=radius*2+8
+    return math.min(percent/100,UIParent:GetWidth()/diameter,UIParent:GetHeight()/diameter)
+end
+
+local function applyAppearance()
+    disk:SetAlpha(1-ns.transparency()/100)
+    disk:SetScale(wheelScale(ns.wheelSize()))
+    return disk:GetScale()
+end
+
+-- Keep the center in UIParent units while the scaled disk changes size.
+local function place(x,y)
+    local scale=disk:GetScale()
+    local function clamp(pos,max)
+        return math.max(radius,math.min(pos/scale,max/scale-radius))
+    end
+    local cx=clamp(x,UIParent:GetWidth())
+    local cy=clamp(y,UIParent:GetHeight())
+    disk:ClearAllPoints()
+    disk:SetPoint("CENTER",UIParent,"BOTTOMLEFT",cx,cy)
+    closeDistance=radius+margin/scale
+    local xMouse,yMouse=cursor()
+    local dx,dy=xMouse/scale-cx,yMouse/scale-cy
+    closeArmed=dx and dx*dx+dy*dy<=closeDistance*closeDistance
+    return cx*scale,cy*scale
+end
+
+local function beginAdjustment(resize)
+    local x,y=cursor()
+    local cx,cy=disk:GetCenter()
+    local scale=disk:GetScale()
+    adjustment={x=x,y=y,cx=cx*scale,cy=cy*scale,size=ns.wheelSize(),resize=resize}
+    selectSlot(-1)
+    hideTip()
+end
+
+local function adjust()
+    local a=adjustment
+    local x,y=cursor()
+    local dx,dy=x-a.x,y-a.y
+    if a.resize then
+        -- The handle sits 174 disk units from the center on each axis.
+        local size=a.size+(dx-dy)*100/(2*174)
+        size=math.max(ns.minSize,math.min(ns.maxSize,math.floor(size/5+.5)*5))
+        if size==ns.wheelSize() then return end
+        EmoteWheelDB.wheelSize=size
+        if EmoteWheelSize then EmoteWheelSize:SetValue(size) end
+        applyAppearance()
+        place(a.cx,a.cy)
+    else
+        if not a.moved and dx*dx+dy*dy<9 then return end
+        a.moved=true
+        local cx,cy=place(a.cx+dx,a.cy+dy)
+        EmoteWheelDB.wheelX=cx/UIParent:GetWidth()
+        EmoteWheelDB.wheelY=cy/UIParent:GetHeight()
+    end
+end
+
+local function finishAdjustment(_,button)
+    if button=="LeftButton" and adjustment then
+        adjust()
+        adjustment=nil
+    end
+end
+
+resizeButton:SetScript("OnMouseDown",function(_,button)
+    if button=="LeftButton" then beginAdjustment(true) end
+end)
+resizeButton:SetScript("OnMouseUp",finishAdjustment)
+
 wheel:SetScript("OnUpdate",function()
+    if adjustment then adjust() return end
     local x,y=pointer()
     if drag then
         updateDrag(x,y)
@@ -274,6 +367,7 @@ wheel:SetScript("OnUpdate",function()
 end)
 
 wheel:SetScript("OnMouseUp",function(_,button)
+    if adjustment then finishAdjustment(nil,button) return end
     if button~="LeftButton" or not drag then return end
     local x,y=pointer()
     updateDrag(x,y)
@@ -289,11 +383,19 @@ wheel:SetScript("OnMouseUp",function(_,button)
 end)
 
 wheel:SetScript("OnMouseDown",function(_,button)
+    if adjustment then return end
     if drag then cancelDrag() return end
     local x,y=pointer()
     local index=hit(x,y)
     if button=="RightButton" and x and x*x+y*y>radius*radius then
         wheel:Hide()
+    elseif button=="LeftButton" and index==-2 then
+        if IsShiftKeyDown() then
+            EmoteWheelDB.wheelX,EmoteWheelDB.wheelY=nil,nil
+            place(cursor())
+        else
+            beginAdjustment(false)
+        end
     elseif button=="LeftButton" and index==0 and current==root and #favorites>0 then
         history[1]=root
         showPage(favorites)
@@ -319,14 +421,6 @@ wheel:SetScript("OnMouseDown",function(_,button)
     end
 end)
 
-function ns.wheelSize()
-    return EmoteWheelDB.wheelSize or 100
-end
-
-function ns.transparency()
-    return EmoteWheelDB.transparency or 0
-end
-
 function ns.emoteRoot()
     if not root then
         root=ns.build()
@@ -346,17 +440,6 @@ local function prepareWheel()
     ns.emoteRoot()
     history={}
     showPage(root)
-end
-
-local function wheelScale(percent)
-    local diameter=radius*2+8
-    return math.min(percent/100,UIParent:GetWidth()/diameter,UIParent:GetHeight()/diameter)
-end
-
-local function applyAppearance()
-    disk:SetAlpha(1-ns.transparency()/100)
-    disk:SetScale(wheelScale(ns.wheelSize()))
-    return disk:GetScale()
 end
 
 local preview
@@ -411,17 +494,11 @@ function ns.openWheel()
     prepareWheel()
     local x,y=cursor()
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
-    local scale=applyAppearance()
-    -- Pointer coordinates are in disk units. Keep the exit margin in UI units.
-    closeDistance=radius+margin/scale
-    local function clamp(pos,max)
-        return math.max(radius,math.min(pos/scale,max/scale-radius))
+    if EmoteWheelDB.wheelX and EmoteWheelDB.wheelY then
+        x,y=EmoteWheelDB.wheelX*w,EmoteWheelDB.wheelY*h
     end
-    disk:ClearAllPoints()
-    local cx,cy=clamp(x,w),clamp(y,h)
-    disk:SetPoint("CENTER",UIParent,"BOTTOMLEFT",cx,cy)
-    local dx,dy=x/scale-cx,y/scale-cy
-    closeArmed=dx*dx+dy*dy<=closeDistance*closeDistance
+    applyAppearance()
+    place(x,y)
     wheel:Show()
     EmoteWheelDB.lastView="wheel"
 end

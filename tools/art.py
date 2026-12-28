@@ -80,12 +80,21 @@ for r in (64,102):
     d.arc((108-r,128-r,108+r,128+r),-41,41,fill='#66ffde',width=19)
 speaker.resize((64,64),Image.Resampling.LANCZOS).save('Media/Speaker.png')
 
-# View and close controls.
-for name in ('List','Radial','Close'):
+# Wheel controls.
+for name in ('List','Radial','Close','Settings','Resize'):
     im=Image.new('RGBA',(256,256))
     d=ImageDraw.Draw(im)
     d.ellipse((4,4,251,251),fill='#0c192c',outline='#edbd70',width=11)
-    if name=='Close':
+    if name=='Settings':
+        for i in range(8):
+            a=i*pi/4
+            d.line((128,128,128+85*cos(a),128+85*sin(a)),fill='#ffefc6',width=37)
+        for r,c in [(66,'#ffefc6'),(37,'#0c192c'),(24,'#5aefda')]:
+            d.ellipse((128-r,128-r,128+r,128+r),fill=c)
+    elif name=='Resize':
+        for offset in (0,48,96):
+            d.line((58+offset,190,190,58+offset),fill='#5aefda' if offset==0 else '#ffefc6',width=19)
+    elif name=='Close':
         for y in (78,178):
             d.line((78,y,178,256-y),fill='#ffefc6',width=25)
             for x,cy in ((78,y),(178,256-y)):

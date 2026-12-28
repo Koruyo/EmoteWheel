@@ -12,6 +12,10 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 **Linksklick** führt ein Emote aus. Das Rad bleibt auf derselben Seite offen, auch bei Favoriten. Im Untermenü führt ein **Rechtsklick im Rad** oder ein Klick auf die Mitte eine Ebene zurück.
 
+**Unten links** öffnet das Zahnrad die Einstellungen. **Unten rechts** kannst du mit gedrückter linker Maustaste die Größe ändern. Der Regler in den Einstellungen übernimmt die Änderung.
+
+**Verschieben** kannst du das Rad am goldenen Außenrand. Die Position bleibt accountweit gespeichert. Mit **Umschalt + Linksklick auf den Rand** öffnet sich das Rad wieder am Mauszeiger.
+
 **Schließen** kannst du das Rad auf jeder Ebene mit dem **X rechts oben**. Auch ein Rechtsklick außerhalb oder eine Mausbewegung mehr als 80 UI-Pixel über den Rand hinaus schließt das Rad. Beim Verschieben eines Favoriten ist das automatische Schließen pausiert.
 
 ## Minimap und Broker-Leisten

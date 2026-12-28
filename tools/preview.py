@@ -16,6 +16,8 @@ def draw(x,title,items,active):
     put(art('Wheel',440),x,298)
     put(art('List',32),x-174,124)
     put(art('Close',32),x+174,124)
+    put(art('Settings',30),x-174,472)
+    put(art('Resize',30),x+174,472)
     if x==230:
         def symbol(token,size,xx,yy):
             icon=int(re.search('token="'+token+'", icon=([0-9]+)',src)[1])

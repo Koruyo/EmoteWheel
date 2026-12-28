@@ -567,7 +567,7 @@ panel:Show()
 local opacity=EmoteWheelTransparency
 assert(ns.transparency()==0 and disk.alpha==1)
 opacity:OnEnter()
-assert(preview:IsShown() and not EmoteWheelListButton:IsShown() and not EmoteWheelCloseButton:IsShown())
+assert(preview:IsShown() and not EmoteWheelListButton:IsShown() and not EmoteWheelCloseButton:IsShown() and not EmoteWheelSettingsButton:IsShown() and not EmoteWheelResizeButton:IsShown())
 opacity:OnMouseDown("LeftButton")
 opacity:OnLeave()
 for t=0,90,5 do
@@ -824,7 +824,9 @@ until before==EmoteWheelDB.listState.page
 for token in pairs(seen) do assert(playedTokens[token],token) end
 print("OK: 251 list clicks, open dropdown, local sound, muted sound and favorite clicks")
 
--- Both controls fit outside the ring, without triggering distance dismissal.
+-- All controls fit outside the ring, without triggering distance dismissal.
+local gear,grip=EmoteWheelSettingsButton,EmoteWheelResizeButton
+assert(gear.x<0 and grip.x>0 and gear.y==grip.y and gear.y<0)
 local left,right=EmoteWheelListButton,EmoteWheelCloseButton
 assert(left.x<0 and right.x>0 and left.y==right.y and left.y>0)
 for level=60,160,5 do
@@ -833,7 +835,7 @@ for level=60,160,5 do
     ns.openWheel()
     click(2,8)
     click(1,4)
-    for _,control in ipairs({left,right}) do
+    for _,control in ipairs({left,right,gear,grip}) do
         assert(control:IsShown())
         for _,dx in ipairs({-control.width/2,control.width/2}) do
             for _,dy in ipairs({-control.height/2,control.height/2}) do
@@ -854,3 +856,51 @@ click(2,8)
 left:OnClick()
 assert(list:IsShown() and not wheel:IsShown() and EmoteWheelDB.lastView=="list")
 print("OK: outside list and close controls, all scales, nested menus and edge placement")
+
+x,y,performed=640,360,nil
+EmoteWheelDB.wheelSize=100
+ns.openWheel()
+click(2,8)
+click(1,4)
+function EmoteWheelSize:SetValue(value)
+    self.value=value
+    self:OnValueChanged(value)
+end
+x,y=814,186
+grip:OnMouseDown("LeftButton")
+x,y=901,99
+wheel:OnUpdate()
+assert(ns.wheelSize()==150 and disk.scale==1.5 and slider.value==150)
+x,y=1280,0
+wheel:OnUpdate()
+assert(wheel:IsShown() and ns.wheelSize()==160)
+x,y=640,360
+grip:OnMouseUp("LeftButton")
+assert(ns.wheelSize()==60 and not performed)
+point(1,8,210)
+wheel:OnUpdate()
+wheel:OnMouseDown("LeftButton")
+x,y=0,720
+wheel:OnUpdate()
+assert(wheel:IsShown() and disk.x==220 and disk.y==980)
+x,y=420,426
+wheel:OnMouseUp("LeftButton")
+assert(disk.x==700 and disk.y==500 and not performed)
+click(1,8)
+assert(performed==laughs[1].token)
+right:OnClick()
+x,y=1270,710
+ns.openWheel()
+wheel:OnUpdate()
+assert(wheel:IsShown() and disk.x==700 and disk.y==500)
+shift=true
+click(1,8,210)
+shift=false
+assert(not EmoteWheelDB.wheelX and not EmoteWheelDB.wheelY)
+gear:OnClick()
+assert(panel:IsShown() and not wheel:IsShown() and slider.value==60)
+panel:Hide()
+x,y=600,360
+ns.openWheel()
+assert(disk.x==1000 and disk.y==600)
+print("OK: live resize, slider sync, edge drag, submenu, saved center, reset and settings")

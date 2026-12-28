@@ -186,3 +186,17 @@ local playEmoteHint={
     zhCN="左键使用此表情", zhTW="左鍵使用此表情",
 }
 ns.playEmoteHint=playEmoteHint[locale] or playEmoteHint.enUS
+
+local moveHints={
+    enUS="Drag to move • Shift-click to reset to cursor",
+    deDE="Ziehen zum Verschieben • Umschalt + Klick öffnet das Rad wieder am Mauszeiger",
+    frFR="Glisser pour déplacer • Maj + clic pour revenir au curseur",
+    esES="Arrastra para mover • Mayús + clic para volver al cursor",
+    itIT="Trascina per spostare • Maiusc + clic per tornare al cursore",
+    ptBR="Arraste para mover • Shift + clique para voltar ao cursor",
+    ruRU="Перетащите для перемещения • Shift + щелчок для возврата к курсору",
+    koKR="드래그하여 이동 • Shift + 클릭으로 커서 위치에 열기",
+    zhCN="拖动以移动 • Shift + 点击恢复在鼠标位置打开",
+    zhTW="拖曳移動 • Shift + 點擊恢復在游標位置開啟",
+}
+ns.moveHint=moveHints[locale] or moveHints.enUS
