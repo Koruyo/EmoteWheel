@@ -7,7 +7,7 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 ## Installation
 
 1. [EmoteWheel herunterladen](https://github.com/Koruyo/EmoteWheel/releases/latest). Die ZIP aus den Release-Dateien entpacken und den Ordner `EmoteWheel` nach `_forever_/Interface/AddOns/` kopieren.
-2. WoW neu starten. Unter **Optionen → Tastaturbelegung → AddOns → EmoteWheel** bei **Emote-Rad öffnen** auf ein freies Feld klicken, die gewünschte Taste drücken und die Änderung übernehmen. Für **Soundeinstellungen** kannst du eine zweite Taste wählen.
+2. WoW neu starten. Rechtsklick auf das Minimap-Symbol oder `/ew settings` öffnet die Einstellungen. Neben **Emote-Rad öffnen** auf **Belegen** klicken und die gewünschte Taste drücken.
 3. Taste einmal drücken, das Minimap-Symbol anklicken oder `/ew` eingeben. Das Rad öffnet sich am Mauszeiger und bleibt am Bildschirmrand sichtbar.
 
 **Linksklick** führt ein Emote aus. Das Rad bleibt auf derselben Seite offen, auch bei Favoriten. Im Untermenü führt ein **Rechtsklick im Rad** oder ein Klick auf die Mitte eine Ebene zurück.
@@ -15,6 +15,12 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 **Schließen** kannst du das Rad mit einem Rechtsklick außerhalb oder indem du die Maus mehr als 80 UI-Pixel über den Rand hinausbewegst. Beim Verschieben eines Favoriten ist das automatische Schließen pausiert.
 
 Das Minimap-Symbol lässt sich ziehen. Rechtsklick öffnet die Soundeinstellungen. `/ew map` blendet das Symbol aus oder wieder ein. Die Position wird accountweit gespeichert. LibDataBroker und LibDBIcon sind optional.
+
+## Tastaturbelegung
+
+Für **Emote-Rad öffnen** und **Soundeinstellungen** kannst du jeweils zwei Tasten direkt im Addon festlegen. Klicke auf das gewünschte Feld und drücke eine Taste oder eine Kombination wie Alt + E. Auch die mittlere Maustaste und seitliche Maustasten werden unterstützt.
+
+**Esc** bricht die Eingabe ab. **Rechtsklick** auf eine Belegung entfernt sie. Belegte Tasten werden nicht überschrieben. Änderungen sind außerhalb des Kampfes möglich und werden sofort in der aktiven WoW-Tastaturbelegung gespeichert. Unter **Optionen → Tastaturbelegung → AddOns → EmoteWheel** findest du dieselben Einträge.
 
 ## Favoriten
 

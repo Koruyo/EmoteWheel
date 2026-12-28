@@ -14,8 +14,8 @@ local titles = {
     zhTW="問候|見面|告別|禮貌|讚揚|娛樂|笑聲|慶祝|玩笑|動物|親密|浪漫|親近|安慰|害羞|情緒|喜悅|驚訝|悲傷|恐懼|不滿|交談|回答|說話|思考|眼神|請求|隊伍|進攻|防禦|指揮|旅行|衝突|威脅|嘲弄|打鬧|憤怒|動作|姿勢|手勢|飲食|健康|疲勞|習慣",
 }
 local labels = {
-    enUS={"Open emote wheel","Back","Close","More","Left click to open • Drag to move","Right click for sound settings"},
-    deDE={"Emote-Rad öffnen","Zurück","Schließen","Weitere","Linksklick öffnet das Rad • Ziehen verschiebt das Symbol","Rechtsklick öffnet die Soundeinstellungen"},
+    enUS={"Open emote wheel","Back","Close","More","Left click to open • Drag to move","Right click for settings"},
+    deDE={"Emote-Rad öffnen","Zurück","Schließen","Weitere","Linksklick öffnet das Rad • Ziehen verschiebt das Symbol","Rechtsklick öffnet die Einstellungen"},
     frFR={"Ouvrir la roue","Retour","Fermer","Autres","Clic gauche pour ouvrir • Glisser pour déplacer","Clic droit pour les réglages audio"},
     esES={"Abrir rueda de gestos","Volver","Cerrar","Más","Clic izquierdo para abrir • Arrastra para mover","Clic derecho para ajustar el sonido"},
     itIT={"Apri ruota","Indietro","Chiudi","Altro","Clic sinistro per aprire • Trascina per spostare","Clic destro per le impostazioni audio"},
@@ -108,3 +108,17 @@ local settingsBinding = {
     ruRU="Настройки звука", koKR="소리 설정", zhCN="音效设置", zhTW="音效設定",
 }
 BINDING_NAME_EMOTEWHEEL_SETTINGS=settingsBinding[locale] or settingsBinding.enUS
+
+local keyText = {
+    enUS={"Bind key","Click to assign • Right-click to clear","Press a key • Esc to cancel","Already bound to %s","Unavailable in combat","Key unavailable"},
+    deDE={"Belegen","Klick zum Belegen • Rechtsklick zum Entfernen","Taste drücken • Esc zum Abbrechen","Bereits belegt durch %s","Im Kampf nicht verfügbar","Taste nicht verfügbar"},
+    frFR={"Attribuer","Clic pour attribuer • Clic droit pour effacer","Appuyez sur une touche • Échap pour annuler","Déjà attribuée à %s","Indisponible en combat","Touche indisponible"},
+    esES={"Asignar","Clic para asignar • Clic derecho para borrar","Pulsa una tecla • Esc para cancelar","Ya asignada a %s","No disponible en combate","Tecla no disponible"},
+    itIT={"Assegna","Clic per assegnare • Clic destro per rimuovere","Premi un tasto • Esc per annullare","Già assegnato a %s","Non disponibile in combattimento","Tasto non disponibile"},
+    ptBR={"Atribuir","Clique para atribuir • Clique direito para remover","Pressione uma tecla • Esc para cancelar","Já atribuída a %s","Indisponível em combate","Tecla indisponível"},
+    ruRU={"Назначить","Щелчок для назначения • ПКМ для удаления","Нажмите клавишу • Esc для отмены","Уже назначено для %s","Недоступно в бою","Клавиша недоступна"},
+    koKR={"지정","클릭하여 지정 • 우클릭하여 해제","키 입력 • Esc로 취소","이미 사용 중인 동작 %s","전투 중 사용 불가","사용할 수 없는 키"},
+    zhCN={"绑定","点击绑定 • 右键清除","请按键 • Esc 取消","已绑定至 %s","战斗中不可用","按键不可用"},
+    zhTW={"綁定","點擊綁定 • 右鍵清除","請按鍵 • Esc 取消","已綁定至 %s","戰鬥中無法使用","按鍵無法使用"},
+}
+ns.keyText=keyText[locale] or keyText.enUS

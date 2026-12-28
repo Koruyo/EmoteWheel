@@ -52,7 +52,7 @@ local methods={
     GetChecked=function(self) return self.checked end,
     SetShown=function(self,on) self.visible=on end,
     GetThumbTexture=function(self) return self end,
-    Show=function(self) self.visible=true end,
+    Show=function(self) self.visible=true if rawget(self,"OnShow") then self:OnShow() end end,
     Hide=function(self) self.visible=false if rawget(self,"OnHide") then self:OnHide() end end,
     IsShown=function(self) return self.visible end,
     SetScript=function(self,k,f) self[k]=f end,
@@ -96,6 +96,36 @@ function PlaySoundFile(file,channel)
     return true,42
 end
 function StopSound(handle) assert(handle==42) stopped=true end
+local keys={MOVEFORWARD={"W"}}
+local alt,ctrl,combat,saves=false,false,false,0
+function IsAltKeyDown() return alt end
+function IsControlKeyDown() return ctrl end
+function InCombatLockdown() return combat end
+function GetCurrentBindingSet() return 2 end
+function GetBindingText(key) return key end
+function GetBindingKey(action) return unpack(keys[action] or {}) end
+function GetBindingAction(key,overrides)
+    if overrides and key=="F7" then return "OVERRIDE" end
+    for action,list in pairs(keys) do
+        for _,k in ipairs(list) do if k==key then return action end end
+    end
+    return ""
+end
+function SetBinding(key,action)
+    assert(not combat)
+    if key=="INVALID" then return nil end
+    local old=keys[GetBindingAction(key)]
+    if old then
+        for i,k in ipairs(old) do if k==key then table.remove(old,i) break end end
+    end
+    if action then
+        keys[action]=keys[action] or {}
+        table.insert(keys[action],key)
+    end
+    return true
+end
+function SaveBindings(set) assert(set==2) saves=saves+1 end
+load("Hotkeys")
 load("Settings")
 load("Wheel")
 load("Minimap")
@@ -374,3 +404,49 @@ assert(wheel:IsShown())
 actions.EMOTEWHEEL_SETTINGS()
 assert(EmoteWheelSettings:IsShown() and not wheel:IsShown())
 print("OK: wheel and settings key bindings")
+
+local function field(action,slot)
+    for _,f in ipairs(frames) do
+        if f.action==action and f.slot==slot then return f end
+    end
+end
+local primary=field("EMOTEWHEEL_TOGGLE",1)
+local secondary=field("EMOTEWHEEL_TOGGLE",2)
+local options=field("EMOTEWHEEL_SETTINGS",1)
+local capture=EmoteWheelKeyCapture
+primary:OnClick("LeftButton")
+alt=true
+capture:OnKeyDown("LALT")
+assert(capture:IsShown() and saves==0)
+capture:OnKeyDown("E")
+alt=false
+assert(not capture:IsShown() and primary.text=="ALT-E" and saves==1)
+for _,key in ipairs({"W","F7","ESCAPE","INVALID"}) do
+    primary:OnClick("LeftButton")
+    capture:OnKeyDown(key)
+    assert(primary.text=="ALT-E" and saves==1 and GetBindingAction("W")=="MOVEFORWARD")
+end
+secondary:OnClick("LeftButton")
+capture:OnMouseDown("Button4")
+assert(secondary.text=="BUTTON4" and primary.text=="ALT-E")
+options:OnClick("LeftButton")
+ctrl,shift=true,true
+capture:OnKeyDown("K")
+ctrl,shift=false,false
+assert(options.text=="CTRL-SHIFT-K" and saves==3)
+secondary:OnClick("RightButton")
+assert(GetBindingAction("BUTTON4")=="" and primary.text=="ALT-E" and saves==4)
+primary:OnClick("LeftButton")
+combat=true
+EmoteWheelSettings:OnEvent("PLAYER_REGEN_DISABLED")
+assert(not capture:IsShown())
+primary:OnClick("RightButton")
+assert(saves==4 and primary.text=="ALT-E")
+combat=false
+primary:OnClick("LeftButton")
+EmoteWheelSettings:Hide()
+assert(not capture:IsShown() and saves==4)
+SetBinding("F5","EMOTEWHEEL_TOGGLE")
+EmoteWheelSettings:OnEvent("UPDATE_BINDINGS")
+assert(secondary.text=="F5")
+print("OK: hotkeys, modifiers, mouse, save, conflict, rollback, cancel, combat, external changes")
