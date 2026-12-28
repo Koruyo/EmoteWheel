@@ -42,7 +42,8 @@ local function percentSlider(frame,name,title,y,minimum,maximum,step,initial,sav
     rail:SetPoint("CENTER")
     rail:SetSize(302,5)
     ns.onTheme(function(original)
-        if original then rail:SetColorTexture(.16,.3,.38,1)
+        if ns.dragonTheme() then rail:SetColorTexture(.68,.24,.065,1)
+        elseif original then rail:SetColorTexture(.16,.3,.38,1)
         else rail:SetColorTexture(.37,.32,.23,1) end
     end)
     slider:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
@@ -94,7 +95,8 @@ local function createPanel()
     rule:SetPoint("TOP",0,-64)
     rule:SetSize(514,1)
     ns.onTheme(function(original)
-        if original then rule:SetColorTexture(.26,.88,.8,.55)
+        if ns.dragonTheme() then rule:SetColorTexture(1,.36,.045,.8)
+        elseif original then rule:SetColorTexture(.26,.88,.8,.55)
         else rule:SetColorTexture(1,.82,.36,.5) end
     end)
 
@@ -129,8 +131,9 @@ local function createPanel()
         b:SetScript("OnLeave",ns.hideWheelPreview)
         return b
     end
-    local wow=themeOption(158,161,"WoW","wow")
-    local original=themeOption(325,209,ns.themeText[2],"original")
+    local dragon=themeOption(158,144,ns.dragonName,"dragon")
+    local wow=themeOption(308,88,"WoW","wow")
+    local original=themeOption(402,132,ns.themeText[2],"original")
     local position=ns.positionText
     label(design,position[1],22,120,"GameFontNormal")
     local function option(x,width,text,atCursor)
@@ -253,7 +256,8 @@ local function createPanel()
         atSaved:SetEnabled(not locked)
         if locked then EmoteWheelSize:Disable() else EmoteWheelSize:Enable() end
         EmoteWheelSize:SetAlpha(locked and .45 or 1)
-        mark(wow,"WoW",not ns.originalTheme())
+        mark(dragon,ns.dragonName,ns.dragonTheme())
+        mark(wow,"WoW",not ns.originalTheme() and not ns.dragonTheme())
         mark(original,ns.themeText[2],ns.originalTheme())
         mark(atCursor,position[2],ns.opensAtCursor(),locked)
         mark(atSaved,position[3],not ns.opensAtCursor(),locked)

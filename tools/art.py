@@ -141,3 +141,35 @@ for name in ('List','Radial','Close','Settings','Resize'):
         d.ellipse((88,88,168,168),fill='#451508')
         d.ellipse((106,106,150,150),fill='#ffcf54')
     im.resize((64,64),Image.Resampling.LANCZOS).save('Media/'+name+'.png')
+
+# Dragonfire wheel controls: dark enamel, molten edge, amber glyph.
+for name in ('List','Radial','Close','Settings','Resize'):
+    im=Image.new('RGBA',(256,256))
+    d=ImageDraw.Draw(im)
+    metal(d,128,128,126,27,True)
+    for r in range(99,0,-1):
+        d.ellipse((128-r,128-r,128+r,128+r),fill=(43+int(50*(r/99)**4),14,9))
+    d.arc((33,33,223,223),200,335,fill='#ff7012',width=7)
+    d.arc((33,33,223,223),32,144,fill='#dd3c08',width=6)
+    if name=='Settings':
+        for i in range(8):
+            a=i*pi/4
+            d.line((128,128,128+77*cos(a),128+77*sin(a)),fill='#ffca76',width=32)
+        d.ellipse((68,68,188,188),fill='#ffcf80')
+        d.ellipse((90,90,166,166),fill='#38160a')
+        d.polygon([(128,98),(150,128),(128,158),(106,128)],fill='#ff8219')
+    elif name=='Close':
+        for y in (74,182):
+            d.line((74,y,182,256-y),fill='#ffce7e',width=27)
+    elif name=='Radial':
+        for i in range(8):
+            d.pieslice((53,53,203,203),i*45-19,i*45+19,fill='#ffc76a')
+        d.ellipse((98,98,158,158),fill='#5a1506')
+    elif name=='List':
+        for y in (84,128,172):
+            d.polygon([(68,y-14),(82,y),(68,y+14),(54,y)],fill='#ff9336')
+            d.line((98,y,192,y),fill='#ffdb96',width=19)
+    else:
+        for i in range(3):
+            d.line((59+43*i,184,184,59+43*i),fill='#ffca76',width=18)
+    im.resize((64,64),Image.Resampling.LANCZOS).save('Media/Dragon/'+name+'.png')

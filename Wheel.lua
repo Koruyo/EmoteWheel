@@ -22,6 +22,34 @@ local function texture(layer, file, size)
     return t
 end
 texture("BACKGROUND","Wheel",440)
+local crestSpace=36
+ns.crest(disk,240,crestSpace)
+
+-- A small pool of embers rises along the rim, clear of the emote labels.
+local embers={}
+for i=1,14 do
+    local spark=texture("OVERLAY",nil,4+i%4)
+    spark:SetTexture("Interface\\AddOns\\EmoteWheel\\Media\\Dragon\\Ember.png")
+    spark:SetBlendMode("ADD")
+    embers[i]=spark
+end
+local clock=0
+local function animateEmbers(_,elapsed)
+    clock=clock+elapsed
+    for i,spark in ipairs(embers) do
+        local phase=(clock*(.32+.045*(i%4))+i*.618)%1
+        local angle=(i*1.94)%6.28
+        local r=202+9*phase
+        spark:SetPoint("CENTER",r*math.sin(angle)+3*math.sin(phase*6+i),r*math.cos(angle)+24*phase)
+        spark:SetAlpha(math.sin(phase*math.pi))
+    end
+end
+ns.onTheme(function()
+    local enabled=ns.dragonTheme()
+    for _,spark in ipairs(embers) do spark:SetShown(enabled) end
+    disk:SetScript("OnUpdate",enabled and animateEmbers or nil)
+    if enabled then animateEmbers(disk,0) end
+end)
 local logo = texture("ARTWORK","Icon",41)
 logo:SetPoint("CENTER",0,10)
 local center = disk:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
@@ -124,11 +152,14 @@ local function selectSlot(index)
             t:SetSize(size,size)
         end
     end
-    local original=ns.originalTheme()
+    local original,dragon=ns.originalTheme(),ns.dragonTheme()
     for i=1,#current do
         local s=slots[i]
         if i==index then
-            if original then
+            if dragon then
+                s.bg:SetVertexColor(1,.44,.075)
+                s.label:SetTextColor(1,.96,.75)
+            elseif original then
                 s.bg:SetVertexColor(.49,1,.89)
                 s.label:SetTextColor(1,.93,.58)
             else
@@ -137,7 +168,10 @@ local function selectSlot(index)
             end
             s.icon:SetSize(53,53)
         else
-            if original then
+            if dragon then
+                s.bg:SetVertexColor(.61,.32,.22,.64)
+                s.label:SetTextColor(1,.8,.55)
+            elseif original then
                 s.bg:SetVertexColor(.29,.38,.48)
                 s.label:SetTextColor(.96,.97,1)
             else
@@ -210,6 +244,8 @@ local function showPage(page)
         if item then
             local angle = (i-1)*2*math.pi/#page
             local x,y = 136*math.sin(angle),136*math.cos(angle)
+            local diameter=ns.dragonTheme() and 405 or 440
+            s.bg:SetSize(diameter,diameter)
             s.bg:SetTexture(ns.art("Sector"..math.max(2,#page)))
             s.bg:SetRotation(-angle)
             glyph(s.icon,item.icon)
@@ -294,9 +330,13 @@ function ns.transparency()
     return EmoteWheelDB.transparency or 0
 end
 
+local function extraHeight()
+    return ns.dragonTheme() and crestSpace or 0
+end
+
 local function wheelScale(percent)
     local diameter=radius*2+8
-    return math.min(percent/100,UIParent:GetWidth()/diameter,UIParent:GetHeight()/diameter)
+    return math.min(percent/100,UIParent:GetWidth()/diameter,UIParent:GetHeight()/(diameter+extraHeight()))
 end
 
 local function applyAppearance()
@@ -312,7 +352,7 @@ local function place(x,y)
         return math.max(radius,math.min(pos/scale,max/scale-radius))
     end
     local cx=clamp(x,UIParent:GetWidth())
-    local cy=clamp(y,UIParent:GetHeight())
+    local cy=clamp(y,UIParent:GetHeight()-scale*extraHeight())
     disk:ClearAllPoints()
     disk:SetPoint("CENTER",UIParent,"BOTTOMLEFT",cx,cy)
     closeDistance=radius+margin/scale
@@ -498,7 +538,7 @@ function ns.showWheelPreview(panel)
     local side=px<=w/2 and 1 or -1
     local cx=px+side*(panel:GetWidth()/2+gap+r)
     cx=math.max(r,math.min(w-r,cx))
-    local cy=math.max(r,math.min(h-r,py))
+    local cy=math.max(r,math.min(h-r-scale*extraHeight(),py))
     disk:ClearAllPoints()
     disk:SetPoint("CENTER",UIParent,"BOTTOMLEFT",cx/scale,cy/scale)
     preview:Show()

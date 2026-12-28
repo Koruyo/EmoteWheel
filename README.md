@@ -2,6 +2,8 @@
 
 Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der Maus eine Kategorie, eine Untergruppe und ein Emote. Erst der letzte Klick löst das Emote mit dem aktuellen WoW-Ziel aus.
 
+![Drachenglut mit geflügeltem Drachenkopf und glühendem Ring](DragonPreview.png)
+
 ## Einstellungen
 
 Über das Zahnrad, einen Rechtsklick auf das Minimap-Symbol oder `/ew settings` öffnest du drei Tabs.
@@ -12,7 +14,7 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 Beim Wechsel bleiben Suchbegriff und Seite erhalten. Das Fenster merkt sich den zuletzt geöffneten Tab bis zum nächsten Neuladen der Benutzeroberfläche.
 
-Unter **Einstellungen → Design** wechselst du zwischen **WoW** (Standard) und **Original** (blau und türkis aus Version 0.18.0). Die Vorschau zeigt das gewählte Design beim Anklicken. Die Wahl gilt accountweit und wird ohne Neuladen auf Rad, Liste, Einstellungen und Minimap-Symbol angewendet.
+Unter **Einstellungen → Design** wechselst du zwischen **Drachenglut** (Standard ohne gespeicherte Wahl), **WoW** und **Original** (blau und türkis aus Version 0.18.0). Die Vorschau zeigt das gewählte Design beim Anklicken. Die Wahl gilt accountweit und wird ohne Neuladen auf Rad, Liste, Einstellungen und Minimap-Symbol angewendet.
 
 Im WoW-Design nutzen Liste und Einstellungen die Dialograhmen und Titelleisten des WoW-Clients. Das Rad hat einen genieteten Metallrand, rote Schaltflächen und eine goldene Markierung für die aktuelle Auswahl.
 

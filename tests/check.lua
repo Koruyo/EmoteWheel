@@ -151,6 +151,9 @@ load("List")
 load("Minimap")
 local mapLoader=loader
 mapLoader:OnEvent("PLAYER_LOGIN")
+assert(ns.dragonTheme())
+EmoteWheelDB.theme="wow"
+ns.applyTheme()
 SlashCmdList.EMOTEWHEEL("map")
 assert(EmoteWheelDB.hide)
 local wheel=EmoteWheelFrame
@@ -1057,7 +1060,11 @@ local function switch(text,id)
             assert(EmoteWheelRadialButton.normalPath==ns.art("Radial"))
             assert(EmoteWheelMinimapButton.normalPath==ns.art("Icon"))
             assert(broker.launcher.icon==ns.art("Icon"))
-            assert(panel.backdrop.edgeFile==EmoteWheelList.backdrop.edgeFile)
+            if id=="dragon" then
+                assert(not rawget(panel,"backdrop") and not rawget(EmoteWheelList,"backdrop"))
+            else
+                assert(panel.backdrop.edgeFile==EmoteWheelList.backdrop.edgeFile)
+            end
             local sectors=0
             for _,t in ipairs(frames) do
                 if rawget(t,"texturePath")==ns.art("Sector8") then sectors=sectors+1 end
@@ -1074,7 +1081,24 @@ assert(not ns.originalTheme())
 lock:SetChecked(true)
 lock:OnClick()
 for i=1,2 do
+    switch("Drachenglut","dragon")
+    assert(ns.dragonTheme() and ns.art("Wheel"):find("Dragon",1,true))
+    disk:OnUpdate(.016)
+    panel:Hide()
+    for level=60,160,5 do
+        EmoteWheelDB.wheelSize=level
+        x,y=0,720
+        ns.openWheel()
+        assert((disk.y+256)*disk.scale<=720.001 and disk.y>=220)
+        disk:OnUpdate(.016)
+        wheel:OnUpdate()
+        assert(wheel:IsShown())
+        right:OnClick()
+    end
+    EmoteWheelDB.wheelSize=60
+    ns.toggleSettings()
     switch("Original","original")
+    assert(not rawget(disk,"OnUpdate"))
     assert(panel.backdrop.edgeFile:find("UI-Tooltip-Border",1,true))
     assert(ns.art("Icon"):find("Original\\Icon.png",1,true))
     panel:Hide()
