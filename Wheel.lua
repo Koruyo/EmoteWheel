@@ -62,6 +62,17 @@ ns.onTheme(function()
     aura:SetTexture(ns.art("Wheel"))
     effects()
 end)
+-- The highlight sits on the scaled disk and never intercepts mouse input.
+local moveRim=texture("OVERLAY",nil,2*radius)
+moveRim:Hide()
+ns.onTheme(function(original)
+    local dragon=ns.dragonTheme()
+    local folder=dragon and "Onyxia\\" or ""
+    moveRim:SetTexture("Interface\\AddOns\\EmoteWheel\\Media\\"..folder.."MoveRim.tga")
+    if dragon then moveRim:SetVertexColor(.91,.53,1)
+    elseif original then moveRim:SetVertexColor(.30,1,.91)
+    else moveRim:SetVertexColor(1,.83,.33) end
+end)
 local logo = texture("ARTWORK","Icon",41)
 logo:SetPoint("CENTER",0,10)
 local center = disk:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
@@ -124,6 +135,7 @@ end
 wheel:SetScript("OnHide",function()
     adjustment=nil
     cancelDrag()
+    moveRim:Hide()
     ns.tip:Hide()
 end)
 
@@ -159,6 +171,7 @@ end
 local function selectSlot(index)
     if hover==index then return end
     hover=index
+    moveRim:SetShown(index==-2)
     hint(index)
     if current==root then
         for i,t in ipairs(shortcuts) do
@@ -395,6 +408,7 @@ local function beginAdjustment(resize)
     local scale=disk:GetScale()
     adjustment={x=x,y=y,cx=cx*scale,cy=cy*scale,size=ns.wheelSize(),resize=resize}
     selectSlot(-1)
+    moveRim:SetShown(not resize)
     hideTip()
 end
 
@@ -424,6 +438,8 @@ local function finishAdjustment(_,button)
     if button=="LeftButton" and adjustment then
         adjust()
         adjustment=nil
+        moveRim:Hide()
+        selectSlot(hit(pointer()))
     end
 end
 

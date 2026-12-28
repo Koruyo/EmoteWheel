@@ -1037,6 +1037,11 @@ ns.openWheel()
 assert(math.abs(disk.x*disk.scale-640)<.001 and disk.y==600)
 print("OK: cursor and saved position, retained coordinates, explicit preference after drag and center fallback")
 
+local rim
+for _,t in ipairs(frames) do
+    if (rawget(t,"texturePath") or ""):find("MoveRim.tga",1,true) then rim=t end
+end
+assert(rim)
 local lock=EmoteWheelLock
 gear:OnClick()
 assert(not lock:GetChecked() and slider.enabled)
@@ -1058,7 +1063,10 @@ assert(not grip:IsShown() and gear:IsShown())
 local oldX,oldY=disk:GetCenter()
 local function tryDrag()
     point(1,8,210)
+    wheel:OnUpdate()
+    assert(rim:IsShown()==not EmoteWheelDB.wheelLocked)
     wheel:OnMouseDown("LeftButton")
+    assert(rim:IsShown()==not EmoteWheelDB.wheelLocked)
     x,y=x-80,y-50
     wheel:OnUpdate()
     wheel:OnMouseUp("LeftButton")
@@ -1085,6 +1093,15 @@ ns.openWheel()
 assert(grip:IsShown())
 tryDrag()
 assert(EmoteWheelDB.wheelX and disk.x~=oldX)
+point(1,8,199)
+wheel:OnUpdate()
+assert(not rim:IsShown())
+point(2,8,215)
+wheel:OnUpdate()
+assert(rim:IsShown())
+point(2,8,221)
+wheel:OnUpdate()
+assert(not rim:IsShown())
 print("OK: wheel lock, position controls, rim, shift-click, grip, emotes and unlock")
 
 for _,dialog in ipairs({EmoteWheelSettings,EmoteWheelList}) do
@@ -1101,6 +1118,7 @@ local function switch(text,id)
             f:OnEnter()
             f:OnClick()
             assert(EmoteWheelDB.theme==id and preview:IsShown())
+            assert(not rim:IsShown() and (rim.texturePath:find("Onyxia",1,true)~=nil)==(id=="dragon"))
             assert(f.text:find("|cffffd36b",1,true))
             assert(EmoteWheelListButton.normalPath==ns.art("List"))
             assert(EmoteWheelRadialButton.normalPath==ns.art("Radial"))

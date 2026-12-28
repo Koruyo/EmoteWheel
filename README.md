@@ -34,7 +34,7 @@ Im WoW-Design nutzen Liste und Einstellungen die Dialograhmen und Titelleisten d
 
 **Unten links** öffnet das Zahnrad die Einstellungen. **Unten rechts** kannst du mit gedrückter linker Maustaste die Größe ändern. Der Regler in den Einstellungen übernimmt die Änderung.
 
-**Verschieben** kannst du das Rad am metallenen Außenrand. Die Position bleibt accountweit gespeichert. Unter **Einstellungen → Design → Rad öffnen** wählst du **Am Mauszeiger** oder **Gespeicherte Position**. Ohne gespeicherten Platz startet das Rad bei der zweiten Option in der Bildschirmmitte. Bis zur ersten ausdrücklichen Auswahl wechselt das Rad beim Verschieben wie bisher zur gespeicherten Position. Danach bleibt deine Auswahl auch beim Verschieben erhalten.
+**Verschieben** kannst du das Rad am Außenrand. Wenn du mit der Maus darüberfährst, leuchtet der verschiebbare Bereich in der Designfarbe auf. Vier Pfeilkreuze markieren den Rand auch während des Ziehens. Die Position bleibt accountweit gespeichert. Unter **Einstellungen → Design → Rad öffnen** wählst du **Am Mauszeiger** oder **Gespeicherte Position**. Ohne gespeicherten Platz startet das Rad bei der zweiten Option in der Bildschirmmitte. Bis zur ersten ausdrücklichen Auswahl wechselt das Rad beim Verschieben wie bisher zur gespeicherten Position. Danach bleibt deine Auswahl auch beim Verschieben erhalten.
 
 **Umschalt + Linksklick auf den Rand** wechselt zu **Am Mauszeiger**. Der gespeicherte Platz bleibt erhalten.
 

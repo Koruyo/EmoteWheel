@@ -1,5 +1,9 @@
 # EmoteWheel
 
+## 0.25.1
+
+- Highlight the draggable rim with theme colors and four-way arrows on hover and during movement. Locking the wheel disables the highlight.
+
 ## 0.25.0
 
 - Press the menu key again or click X to close the wheel. Right-clicking outside no longer dismisses it. Enable distance-based closing in General if desired.
