@@ -3,7 +3,8 @@
 ## Notes: Browse emotes with a radial menu. /ew
 ## Notes-deDE: Emotes per Maus im Rad auswählen. /ew
 ## Author: Koruyo
-## Version: 0.21.0
+## Version: 0.22.0
+## X-License: MIT
 ## SavedVariables: EmoteWheelDB
 ## IconTexture: Interface\AddOns\EmoteWheel\Media\Icon.png
 ## X-Website: https://github.com/Koruyo/EmoteWheel
@@ -12,6 +13,7 @@
 Catalog.lua
 Locales.lua
 Menu.lua
+Chat.lua
 Sounds.lua
 Hotkeys.lua
 Theme.lua

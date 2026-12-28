@@ -1,0 +1,76 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency: release-${{ github.ref }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Test and package
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^## Version: //p' EmoteWheel.toc)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+            [[ "$GITHUB_REF_NAME" == "v$version" ]]
+          fi
+          grep -Fx "## $version" CHANGELOG.md
+          sudo apt-get update && sudo apt-get install -y lua5.1
+          luac5.1 -p *.lua
+          lua5.1 tests/check.lua
+          python3 tools/package.py
+          zip="EmoteWheel-$version.zip"
+          unzip -tq "$zip"
+          unzip -Z1 "$zip" | grep -Fx 'EmoteWheel/EmoteWheel.toc'
+          awk -v heading="## $version" '/^## / {active=$0==heading; next} active' CHANGELOG.md > notes.md
+          test -s notes.md
+          echo "ZIP=$zip" >> "$GITHUB_ENV"
+      - name: Publish GitHub release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release download "$GITHUB_REF_NAME" -p "$ZIP" -D previous
+            python3 -m zipfile -e "previous/$ZIP" previous/files
+            python3 -m zipfile -e "$ZIP" current
+            diff -qr previous/files current
+            cp "previous/$ZIP" "$ZIP"
+          else
+            gh release create "$GITHUB_REF_NAME" "$ZIP" --verify-tag --title "EmoteWheel $GITHUB_REF_NAME" --notes-file notes.md
+          fi
+      - name: Publish CurseForge release when configured
+        if: github.event_name == 'push'
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          PROJECT_ID: ${{ vars.CURSE_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$CF_API_KEY" && -z "$PROJECT_ID" ]]; then
+            echo "::notice::CurseForge not configured. GitHub only."
+            exit 0
+          fi
+          [[ "$PROJECT_ID" =~ ^[1-9][0-9]*$ && -n "$CF_API_KEY" ]] || {
+            echo "::error::Set CURSE_PROJECT_ID and CF_API_KEY together"
+            exit 1
+          }
+          api=https://wow.curseforge.com/api
+          toc=$(sed -n 's/^## Interface: //p' EmoteWheel.toc)
+          [[ "$toc" =~ ^16[0-9]{3}$ ]]
+          version="$((toc/10000)).$((toc/100%100)).$((toc%100))"
+          # WoW Forever version type, as used by BigWigsMods/packager.
+          id=$(curl -fsS -H "X-Api-Token: $CF_API_KEY" "$api/game/wow/versions" |
+            jq -er --arg v "$version" '[.[] | select(.gameVersionTypeID==88568 and .name==$v)] | if length==1 then .[0].id else error("Unknown Forever version") end')
+          jq -n --argjson id "$id" --arg name "${ZIP%.zip}" --rawfile notes notes.md \
+            '{displayName:$name,gameVersions:[$id],changelog:$notes,changelogType:"markdown",releaseType:"release"}' > metadata.json
+          curl -fsS -H "X-Api-Token: $CF_API_KEY" -F 'metadata=<metadata.json;type=application/json' \
+            -F "file=@$ZIP" "$api/projects/$PROJECT_ID/upload-file" | jq -e '.id'

@@ -107,6 +107,7 @@ local function hint(index)
     local x=disk:GetCenter()
     GameTooltip:SetOwner(disk,x*disk:GetScale()>UIParent:GetWidth()/2 and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
     GameTooltip:AddLine(title,1,.82,.36)
+    if item and item.token then ns.chatHint(item) end
     if item and ns.hasVoice(item.token) then GameTooltip:AddLine(ns.nativeHint,.55,1,.45,true) end
     if index>8 then GameTooltip:AddLine(ns.dragHint,1,.82,.34,true) end
     GameTooltip:AddLine(info,1,1,1,true)

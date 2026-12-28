@@ -101,3 +101,13 @@ Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Russisch,
 After changing any source OGG in `Media/Sounds`, run `python tools/volume.py` with FFmpeg to rebuild the quieter versions. Run `lua5.1 tests/check.lua` from the project root. The tests simulate WoW UI functions. To rebuild the artwork and catalog, edit `tools/catalog.txt` and run `python tools/art.py` with Pillow and Noto Color Emoji installed. Keep the category order in sync with Locales.lua and tools/preview.py.
 
 [Classic emote identifiers](https://github.com/Gethe/wow-ui-source/blob/classic_era/Interface/AddOns/Blizzard_ChatFrameBase/Classic/ChatEmoteConstants.lua) · [Emote API](https://warcraft.wiki.gg/wiki/EmoteToken) · Code under MIT · Icons rendered from Google Noto Color Emoji, [SIL OFL 1.1](Media/Noto-LICENSE.txt).
+
+## Chatvorschau
+
+Beim Überfahren eines Emotes im Rad, in den Favoriten oder in der Liste zeigt **Chat ≈** einen Beispieltext aus Sicht anderer Spieler. Der Text berücksichtigt bei vielen Emotes das aktuelle Ziel. Der deutsche Client verwendet deutsche Beispiele, die übrigen Clients englische. Die Formulierung kann im Spiel abweichen. Manche Aktionen spielen nur eine Animation ab. Die Vorschau sendet nichts und spielt keinen Ton ab.
+
+## Releases
+
+Für ein Release die Version in `EmoteWheel.toc` und einen gleichnamigen Abschnitt in `CHANGELOG.md` aktualisieren. Den Commit und den passenden Tag `vX.Y.Z` pushen. [GitHub Actions](https://github.com/Koruyo/EmoteWheel/actions/workflows/release.yml) testet das Addon und veröffentlicht das installierbare ZIP. Ein manueller Start testet nur.
+
+Für CurseForge die Projekt-ID in der Actions-Variable `CURSE_PROJECT_ID` und das Upload-Token im Actions-Secret `CF_API_KEY` hinterlegen. Ohne beide Werte wird nur auf GitHub veröffentlicht. Die [Kurzbeschreibung](docs/curseforge-summary.txt), [Projektbeschreibung](docs/curseforge-description.md), [Logo](Media/Icon.png) und [Vorschau](Preview.png) stehen für das Autorenportal bereit.

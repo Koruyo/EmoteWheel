@@ -4,6 +4,9 @@ function GetLocale() return lang end
 local function load(file) assert(loadfile(file..".lua"))("EmoteWheel",ns) end
 load("Catalog")
 load("Menu")
+local targetName
+function UnitName(unit) if unit=="player" then return "Mira" end return targetName end
+load("Chat")
 local seen,count={},0
 for _,c in ipairs(ns.catalog) do
     for _,g in ipairs(c.children) do
@@ -1083,3 +1086,55 @@ for i=1,2 do
     assert(not ns.art("Icon"):find("Original"))
 end
 print("OK: live theme switching, preview sectors, locked wheel, settings, list, minimap and broker")
+
+for _,locale in ipairs({"deDE","enUS"}) do
+    lang=locale
+    load("Chat")
+    targetName=nil
+    assert(ns.chatExample("WAVE")==(locale=="deDE" and "Mira winkt." or "Mira waves."))
+    for token in pairs(seen) do
+        assert(ns.chatExample(token),token)
+        targetName="Thrall"
+        assert(not ns.chatExample(token):find("@"),token)
+        targetName=nil
+    end
+    targetName="Thrall"
+    assert(ns.chatExample("WAVE")==(locale=="deDE" and "Mira winkt Thrall zu." or "Mira waves at Thrall."))
+    function issecretvalue(value) return value=="Thrall" end
+    assert(not ns.chatExample("WAVE"):find("Thrall"))
+    issecretvalue=nil
+end
+print("OK: 251 chat examples, German and English, targets and restricted names")
+
+lang="deDE"
+load("Chat")
+local chatLine
+function GameTooltip:AddLine(line)
+    if line:find("Chat ≈ ",1,true) then chatLine=line end
+end
+performed,played=nil,nil
+ns.openWheel()
+click(2,8)
+click(1,4)
+point(1,8)
+wheel:OnUpdate()
+assert(chatLine=="Chat ≈ Mira lacht über Thrall." and not performed and not played)
+local laugh=ns.emoteRoot()[2].children[1].children[1]
+if not laugh.pin then assert(ns.toggleFavorite(laugh)) end
+right:OnClick()
+ns.openWheel()
+chatLine=nil
+point(laugh.pin,8,52)
+wheel:OnUpdate()
+assert(chatLine=="Chat ≈ Mira lacht über Thrall." and not performed)
+ns.openList()
+byText("Zurücksetzen"):OnClick()
+chatLine=nil
+for _,row in ipairs(frames) do
+    if row.parent==list and rawget(row,"item") and row:IsShown() then
+        row:OnEnter()
+        assert(chatLine=="Chat ≈ "..ns.chatExample(row.item.token))
+    end
+end
+assert(chatLine and not played and not performed)
+print("OK: hover previews in wheel, favorites and list without playback")

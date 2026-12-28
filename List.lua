@@ -241,6 +241,7 @@ local function createList()
         row:SetScript("OnEnter",function(self)
             GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
             GameTooltip:AddLine(self.item.label,1,.82,.36)
+            ns.chatHint(self.item)
             GameTooltip:AddLine(ns.playEmoteHint,1,1,1,true)
             if ns.hasVoice(self.item.token) then GameTooltip:AddLine(ns.nativeHint,.55,1,.45,true) end
             GameTooltip:AddLine(ns.favText[self.item.pin and 3 or 2],1,1,1,true)
