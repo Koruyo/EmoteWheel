@@ -27,7 +27,7 @@ end
 function ns.createHotkeys(panel,search,label)
     local fields={}
     local active
-    local hint=label(panel,L[2],22,106,"GameFontHighlightSmall")
+    local hint=label(panel,L[2],22,118,"GameFontHighlightSmall")
     hint:SetWidth(510)
     hint:SetMaxLines(1)
     hint:SetJustifyH("LEFT")
@@ -41,7 +41,7 @@ function ns.createHotkeys(panel,search,label)
 
     local function refresh(message)
         hint:SetText(message or (active and L[3] or L[2]))
-        if message then hint:SetTextColor(1,.48,.32) else hint:SetTextColor(.55,.88,.86) end
+        if message then hint:SetTextColor(1,.48,.32) else hint:SetTextColor(.85,.8,.68) end
         for _,field in ipairs(fields) do
             local key=select(field.slot,GetBindingKey(field.action))
             local text=key and GetBindingText(key,"KEY_",true) or L[1]
@@ -77,7 +77,7 @@ function ns.createHotkeys(panel,search,label)
     end)
 
     for i,action in ipairs({"EMOTEWHEEL_TOGGLE","EMOTEWHEEL_SETTINGS"}) do
-        local y=42+(i-1)*30
+        local y=55+(i-1)*30
         label(panel,_G["BINDING_NAME_"..action],22,y+6)
         for slot=1,2 do
             local field=CreateFrame("Button",nil,panel,"UIPanelButtonTemplate")

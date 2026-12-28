@@ -44,22 +44,41 @@ atlas.save('Media/Emotes.png')
 
 def disk(d,r,color):
     d.ellipse((512-r,512-r,512+r,512+r),fill=color)
+# Original relief artwork for the radial controls. Keep the 220-unit
+# outer radius and 75-unit hub aligned with the hit zones in Wheel.lua.
+def metal(d,x,y,r,width,gold=False):
+    colors=('#241808','#75451b','#ffd77b','#d39944','#96642b','#593519','#24170c') if gold else (
+        '#080707','#3e3832','#d7d1b9','#928f85','#635f59','#373532','#12100e')
+    for i,c in enumerate(colors):
+        size=r-round(i*width/(len(colors)-1))
+        d.ellipse((x-size,y-size,x+size,y+size),fill=c)
+    size=r-width//3
+    d.arc((x-size,y-size,x+size,y+size),190,285,fill='#fff5cc',width=max(1,width//10))
+
 def ring(im):
     d=ImageDraw.Draw(im)
-    for r,c in [(505,'#100d20'),(497,'#88502a'),(492,'#ffe49c'),(487,'#c5813e'),(480,'#392431'),(472,'#e4ac59'),(469,'#111424')]:
-        disk(d,r,c)
+    metal(d,512,512,507,29)
+    metal(d,512,512,478,13,True)
+    disk(d,464,'#100d0b')
+    for i in range(32):
+        angle=i*pi/16
+        x,y=round(512+492*sin(angle)),round(512-492*cos(angle))
+        d.ellipse((x-8,y-8,x+8,y+8),fill='#30241b')
+        d.ellipse((x-5,y-6,x+5,y+4),fill='#c89144')
+        d.ellipse((x-4,y-5,x,y-1),fill='#ffe698')
     return d
+
 logo=Image.new('RGBA',(1024,1024))
 d=ring(logo)
 for i in range(8):
-    d.pieslice((58,58,966,966),i*45-21,i*45+21,fill='#22ccbc' if i==6 else '#206278')
-disk(d,385,'#101831')
+    d.pieslice((58,58,966,966),i*45-21,i*45+21,fill='#ad2411' if i==6 else '#66130e')
+disk(d,385,'#21160f')
 center(logo,emoji('😆',690),512,512)
 logo.resize((256,256),Image.Resampling.LANCZOS).save('Media/Icon.png')
 wheel=Image.new('RGBA',(1024,1024))
 d=ring(wheel)
-for r,c in [(170,'#976331'),(166,'#ffdb85'),(162,'#362634'),(154,'#152c40')]:
-    disk(d,r,c)
+metal(d,512,512,172,17,True)
+disk(d,155,'#201913')
 wheel.resize((512,512),Image.Resampling.LANCZOS).save('Media/Wheel.png')
 for n in range(2,9):
     im=Image.new('RGBA',(1024,1024))
@@ -67,45 +86,58 @@ for n in range(2,9):
     def arc(r,gap):
         a=pi/n-gap/r
         return [(512+r*sin(a*i/90),512-r*cos(a*i/90)) for i in range(-90,91)]
-    for inner,outer,gap,color in [(178,461,4,'#98e2ef'),(181,458,7,'#528fba'),(207,456,8,'#4585ad'),(448,456,9,'#b3fffd')]:
-        d.polygon(arc(inner,gap)+arc(outer,gap)[::-1],fill=color)
+    def band(inner,outer,gap,shade):
+        d.polygon(arc(inner,gap)+arc(outer,gap)[::-1],fill=(shade,shade,shade))
+    # Grayscale relief takes the idle or highlighted tint from the game.
+    band(176,462,3,68)
+    band(178,460,5,205)
+    band(181,457,8,121)
+    for r in range(185,454,3):
+        value=int(44+61*sin((r-185)/269*pi)**2)
+        band(r,r+3,11,value)
+    band(445,448,11,168)
+    band(190,193,11,142)
     im.resize((512,512),Image.Resampling.LANCZOS).save(f'Media/Sector{n}.png')
 
 # High-contrast speaker badge, separate from the gold favorite star.
 speaker=Image.new('RGBA',(256,256))
 d=ImageDraw.Draw(speaker)
-d.ellipse((2,2,253,253),fill='#0a1930',outline='#66ffde',width=13)
+d.ellipse((2,2,253,253),fill='#2a1a0b',outline='#ffda71',width=13)
 d.polygon([(43,99),(70,99),(120,60),(120,196),(70,157),(43,157)],fill='white')
 for r in (64,102):
-    d.arc((108-r,128-r,108+r,128+r),-41,41,fill='#66ffde',width=19)
+    d.arc((108-r,128-r,108+r,128+r),-41,41,fill='#ffda71',width=19)
 speaker.resize((64,64),Image.Resampling.LANCZOS).save('Media/Speaker.png')
 
 # Wheel controls.
 for name in ('List','Radial','Close','Settings','Resize'):
     im=Image.new('RGBA',(256,256))
     d=ImageDraw.Draw(im)
-    d.ellipse((4,4,251,251),fill='#0c192c',outline='#edbd70',width=11)
+    metal(d,128,128,126,22)
+    metal(d,128,128,104,10,True)
+    for r in range(94,0,-1):
+        d.ellipse((128-r,128-r,128+r,128+r),fill=(156-r,21-r//7,12))
+    d.arc((39,39,217,217),208,324,fill='#e3522c',width=5)
     if name=='Settings':
         for i in range(8):
             a=i*pi/4
-            d.line((128,128,128+85*cos(a),128+85*sin(a)),fill='#ffefc6',width=37)
-        for r,c in [(66,'#ffefc6'),(37,'#0c192c'),(24,'#5aefda')]:
+            d.line((128,128,128+85*cos(a),128+85*sin(a)),fill='#ffe391',width=37)
+        for r,c in [(66,'#ffe391'),(37,'#451508'),(24,'#ffcf54')]:
             d.ellipse((128-r,128-r,128+r,128+r),fill=c)
     elif name=='Resize':
         for offset in (0,48,96):
-            d.line((58+offset,190,190,58+offset),fill='#5aefda' if offset==0 else '#ffefc6',width=19)
+            d.line((58+offset,190,190,58+offset),fill='#ffcf54' if offset==0 else '#ffe391',width=19)
     elif name=='Close':
         for y in (78,178):
-            d.line((78,y,178,256-y),fill='#ffefc6',width=25)
+            d.line((78,y,178,256-y),fill='#ffe391',width=25)
             for x,cy in ((78,y),(178,256-y)):
-                d.ellipse((x-12,cy-12,x+12,cy+12),fill='#ffefc6')
+                d.ellipse((x-12,cy-12,x+12,cy+12),fill='#ffe391')
     elif name=='List':
         for y in (80,128,176):
-            d.ellipse((50,y-11,72,y+11),fill='#5aefda')
-            d.rounded_rectangle((90,y-9,202,y+9),radius=8,fill='#ffefc6')
+            d.ellipse((50,y-11,72,y+11),fill='#ffcf54')
+            d.rounded_rectangle((90,y-9,202,y+9),radius=8,fill='#ffe391')
     else:
         for i in range(8):
-            d.pieslice((41,41,215,215),i*45-19,i*45+19,fill='#5aefda' if i==6 else '#ffefc6')
-        d.ellipse((88,88,168,168),fill='#0c192c')
-        d.ellipse((106,106,150,150),fill='#5aefda')
+            d.pieslice((41,41,215,215),i*45-19,i*45+19,fill='#ffcf54' if i==6 else '#ffe391')
+        d.ellipse((88,88,168,168),fill='#451508')
+        d.ellipse((106,106,150,150),fill='#ffcf54')
     im.resize((64,64),Image.Resampling.LANCZOS).save('Media/'+name+'.png')

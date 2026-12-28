@@ -46,6 +46,7 @@ EMOTE61_TOKEN,EMOTE62_TOKEN=nil,nil
 local x,y,performed,loader,disk
 local function noop() end
 local methods={
+    SetBackdrop=function(self,style) self.backdrop=style end,
     SetText=function(self,text) self.text=text end,
     GetText=function(self) return rawget(self,"text") or "" end,
     Enable=function(self) self.enabled=true end,
@@ -137,6 +138,7 @@ function SetBinding(key,action)
 end
 function SaveBindings(set) assert(set==2) saves=saves+1 end
 load("Hotkeys")
+load("Theme")
 load("Settings")
 load("Wheel")
 load("List")
@@ -992,3 +994,9 @@ assert(grip:IsShown())
 tryDrag()
 assert(EmoteWheelDB.wheelX and disk.x~=oldX)
 print("OK: wheel lock, position controls, rim, shift-click, grip, emotes and unlock")
+
+for _,dialog in ipairs({EmoteWheelSettings,EmoteWheelList}) do
+    assert(dialog.backdrop.edgeFile=="Interface\\DialogFrame\\UI-DialogBox-Border")
+    assert(dialog.backdrop.bgFile=="Interface\\DialogFrame\\UI-DialogBox-Background-Dark")
+end
+print("OK: settings and list use the client dialog theme")

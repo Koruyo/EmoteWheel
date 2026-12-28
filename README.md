@@ -2,6 +2,8 @@
 
 Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der Maus eine Kategorie, eine Untergruppe und ein Emote. Erst der letzte Klick löst das Emote mit dem aktuellen WoW-Ziel aus.
 
+Liste und Einstellungen nutzen die Dialograhmen und Titelleisten des WoW-Clients. Das Rad hat einen genieteten Metallrand, rote Schaltflächen und eine goldene Markierung für die aktuelle Auswahl.
+
 ![Vorschau der drei Ebenen mit deutschen Beispieltexten](Preview.png)
 
 ## Installation
@@ -14,7 +16,7 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 **Unten links** öffnet das Zahnrad die Einstellungen. **Unten rechts** kannst du mit gedrückter linker Maustaste die Größe ändern. Der Regler in den Einstellungen übernimmt die Änderung.
 
-**Verschieben** kannst du das Rad am goldenen Außenrand. Die Position bleibt accountweit gespeichert. Unter **Einstellungen → Rad öffnen** wählst du **Am Mauszeiger** oder **Gespeicherte Position**. Ohne gespeicherten Platz startet das Rad bei der zweiten Option in der Bildschirmmitte. Bis zur ersten ausdrücklichen Auswahl wechselt das Rad beim Verschieben wie bisher zur gespeicherten Position. Danach bleibt deine Auswahl auch beim Verschieben erhalten.
+**Verschieben** kannst du das Rad am metallenen Außenrand. Die Position bleibt accountweit gespeichert. Unter **Einstellungen → Rad öffnen** wählst du **Am Mauszeiger** oder **Gespeicherte Position**. Ohne gespeicherten Platz startet das Rad bei der zweiten Option in der Bildschirmmitte. Bis zur ersten ausdrücklichen Auswahl wechselt das Rad beim Verschieben wie bisher zur gespeicherten Position. Danach bleibt deine Auswahl auch beim Verschieben erhalten.
 
 **Umschalt + Linksklick auf den Rand** wechselt zu **Am Mauszeiger**. Der gespeicherte Platz bleibt erhalten.
 
@@ -36,7 +38,7 @@ Die Liste merkt sich Suchtext, Kategorie, Untergruppe, Favoritenfilter, WoW-Ton 
 
 - Suche nach Namen, Emote-Kennung, lokalisiertem Befehl oder Kategorie. Die Suche lässt sich mit Kategorie, Untergruppe, Favoriten und **WoW-Ton** kombinieren.
 - Ein Linksklick auf Symbol, Namen oder Zeile führt das Emote wie im Rad aus und spielt den zugehörigen Sound gemäß deinen Einstellungen ab. Die Liste bleibt geöffnet. Ein Klick auf den Stern fügt es den Favoriten im Rad hinzu oder entfernt es. **Zurücksetzen** löscht die gespeicherten Filter und den Suchtext und springt auf Seite 1.
-- Ein **türkisfarbener Lautsprecher** kennzeichnet in beiden Ansichten bekannte WoW-Töne, die andere Spieler in der Nähe hören können. Die Markierung beruht auf den Spieldaten, dem Volk und bekannten vertonten Animationen. Sie garantiert keine Wiedergabe. Die zusätzlichen Sounds von EmoteWheel hörst nur du.
+- Ein **goldumrandeter Lautsprecher** kennzeichnet in beiden Ansichten bekannte WoW-Töne, die andere Spieler in der Nähe hören können. Die Markierung beruht auf den Spieldaten, dem Volk und bekannten vertonten Animationen. Sie garantiert keine Wiedergabe. Die zusätzlichen Sounds von EmoteWheel hörst nur du.
 
 ## Radgröße und Transparenz
 

@@ -104,8 +104,8 @@ local function hint(index)
     local x=disk:GetCenter()
     GameTooltip:SetOwner(disk,x*disk:GetScale()>UIParent:GetWidth()/2 and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
     GameTooltip:AddLine(title,1,.82,.36)
-    if item and ns.hasVoice(item.token) then GameTooltip:AddLine(ns.nativeHint,.4,1,.87,true) end
-    if index>8 then GameTooltip:AddLine(ns.dragHint,.45,1,.9,true) end
+    if item and ns.hasVoice(item.token) then GameTooltip:AddLine(ns.nativeHint,.55,1,.45,true) end
+    if index>8 then GameTooltip:AddLine(ns.dragHint,1,.82,.34,true) end
     GameTooltip:AddLine(info,1,1,1,true)
     GameTooltip:Show()
 end
@@ -123,12 +123,12 @@ local function selectSlot(index)
     for i=1,#current do
         local s=slots[i]
         if i==index then
-            s.bg:SetVertexColor(.49,1,.89)
-            s.label:SetTextColor(1,.93,.58)
+            s.bg:SetVertexColor(1,.74,.28)
+            s.label:SetTextColor(1,1,1)
             s.icon:SetSize(53,53)
         else
-            s.bg:SetVertexColor(.29,.38,.48)
-            s.label:SetTextColor(.96,.97,1)
+            s.bg:SetVertexColor(.46,.44,.4)
+            s.label:SetTextColor(1,.82,.18)
             s.icon:SetSize(47,47)
         end
     end

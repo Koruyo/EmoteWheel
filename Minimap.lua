@@ -6,7 +6,7 @@ local db, button, library, launcher
 local function tooltip(t, onMap)
     t:AddLine("EmoteWheel",1,.82,.3)
     t:AddLine(onMap and ns.L[5] or ns.mapText[2],1,1,1)
-    t:AddLine(ns.L[6],.75,.85,.85)
+    t:AddLine(ns.L[6],.85,.8,.68)
 end
 
 function ns.setMapShown(show)
