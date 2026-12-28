@@ -14,7 +14,9 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 **Unten links** öffnet das Zahnrad die Einstellungen. **Unten rechts** kannst du mit gedrückter linker Maustaste die Größe ändern. Der Regler in den Einstellungen übernimmt die Änderung.
 
-**Verschieben** kannst du das Rad am goldenen Außenrand. Die Position bleibt accountweit gespeichert. Mit **Umschalt + Linksklick auf den Rand** öffnet sich das Rad wieder am Mauszeiger.
+**Verschieben** kannst du das Rad am goldenen Außenrand. Die Position bleibt accountweit gespeichert. Unter **Einstellungen → Rad öffnen** wählst du **Am Mauszeiger** oder **Gespeicherte Position**. Ohne gespeicherten Platz startet das Rad bei der zweiten Option in der Bildschirmmitte. Bis zur ersten ausdrücklichen Auswahl wechselt das Rad beim Verschieben wie bisher zur gespeicherten Position. Danach bleibt deine Auswahl auch beim Verschieben erhalten.
+
+**Umschalt + Linksklick auf den Rand** wechselt zu **Am Mauszeiger**. Der gespeicherte Platz bleibt erhalten.
 
 **Schließen** kannst du das Rad auf jeder Ebene mit dem **X rechts oben**. Auch ein Rechtsklick außerhalb oder eine Mausbewegung mehr als 80 UI-Pixel über den Rand hinaus schließt das Rad. Beim Verschieben eines Favoriten ist das automatische Schließen pausiert.
 

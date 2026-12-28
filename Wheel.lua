@@ -391,7 +391,7 @@ wheel:SetScript("OnMouseDown",function(_,button)
         wheel:Hide()
     elseif button=="LeftButton" and index==-2 then
         if IsShiftKeyDown() then
-            EmoteWheelDB.wheelX,EmoteWheelDB.wheelY=nil,nil
+            EmoteWheelDB.openAtCursor=true
             place(cursor())
         else
             beginAdjustment(false)
@@ -487,6 +487,12 @@ function ns.showWheelPreview(panel)
     preview:Show()
 end
 
+function ns.opensAtCursor()
+    -- Older profiles used the presence of a saved center as their preference.
+    if EmoteWheelDB.openAtCursor~=nil then return EmoteWheelDB.openAtCursor end
+    return not (EmoteWheelDB.wheelX and EmoteWheelDB.wheelY)
+end
+
 function ns.openWheel()
     if wheel:IsShown() then return end
     ns.hideWheelPreview()
@@ -494,8 +500,8 @@ function ns.openWheel()
     prepareWheel()
     local x,y=cursor()
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
-    if EmoteWheelDB.wheelX and EmoteWheelDB.wheelY then
-        x,y=EmoteWheelDB.wheelX*w,EmoteWheelDB.wheelY*h
+    if not ns.opensAtCursor() then
+        x,y=(EmoteWheelDB.wheelX or .5)*w,(EmoteWheelDB.wheelY or .5)*h
     end
     applyAppearance()
     place(x,y)

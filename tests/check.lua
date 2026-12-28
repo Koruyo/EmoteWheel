@@ -22,7 +22,7 @@ for _,locale in ipairs({"enUS","deDE","frFR","itIT","esES","esMX","ptBR","ruRU",
     local root=ns.build()
     local names=0
     for _ in pairs(ns.soundNames) do names=names+1 end
-    assert(names==52 and #ns.settingsText==5 and #ns.mapText==3)
+    assert(names==52 and #ns.settingsText==5 and #ns.mapText==3 and #ns.positionText==3)
     assert(#root==8 and #ns.L==6 and #ns.favText==4)
     assert(root[8].children[6].label~="Habits" or lang=="enUS")
 end
@@ -896,7 +896,7 @@ assert(wheel:IsShown() and disk.x==700 and disk.y==500)
 shift=true
 click(1,8,210)
 shift=false
-assert(not EmoteWheelDB.wheelX and not EmoteWheelDB.wheelY)
+assert(ns.opensAtCursor() and EmoteWheelDB.wheelX and EmoteWheelDB.wheelY)
 gear:OnClick()
 assert(panel:IsShown() and not wheel:IsShown() and slider.value==60)
 panel:Hide()
@@ -904,3 +904,38 @@ x,y=600,360
 ns.openWheel()
 assert(disk.x==1000 and disk.y==600)
 print("OK: live resize, slider sync, edge drag, submenu, saved center, reset and settings")
+
+local function choosePosition(text)
+    gear:OnClick()
+    for _,f in ipairs(frames) do
+        if f.parent==panel and f.kind=="Button" and rawget(f,"text")==text then
+            f:OnClick()
+            assert(f.text:find("|cffffd36b",1,true))
+            panel:Hide()
+            EmoteWheel_Toggle()
+            assert(wheel:IsShown())
+            return
+        end
+    end
+    error(text)
+end
+choosePosition("Gespeicherte Position")
+assert(disk.x==700 and disk.y==500 and not ns.opensAtCursor())
+choosePosition("Am Mauszeiger")
+assert(disk.x==1000 and disk.y==600)
+point(1,8,210)
+wheel:OnMouseDown("LeftButton")
+x,y=480,426
+wheel:OnMouseUp("LeftButton")
+assert(ns.opensAtCursor())
+right:OnClick()
+x,y=600,360
+ns.openWheel()
+assert(disk.x==1000 and disk.y==600)
+choosePosition("Gespeicherte Position")
+assert(disk.x==800 and disk.y==500)
+EmoteWheelDB.wheelX,EmoteWheelDB.wheelY=nil,nil
+right:OnClick()
+ns.openWheel()
+assert(math.abs(disk.x*disk.scale-640)<.001 and disk.y==600)
+print("OK: cursor and saved position, retained coordinates, explicit preference after drag and center fallback")

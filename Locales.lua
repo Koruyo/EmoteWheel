@@ -200,3 +200,17 @@ local moveHints={
     zhTW="拖曳移動 • Shift + 點擊恢復在游標位置開啟",
 }
 ns.moveHint=moveHints[locale] or moveHints.enUS
+
+local positionText={
+    enUS={"Open wheel","At cursor","Saved position"},
+    deDE={"Rad öffnen","Am Mauszeiger","Gespeicherte Position"},
+    frFR={"Ouvrir la roue","Au curseur","Position enregistrée"},
+    esES={"Abrir rueda","En el cursor","Posición guardada"},
+    itIT={"Apri ruota","Al cursore","Posizione salvata"},
+    ptBR={"Abrir roda","No cursor","Posição salva"},
+    ruRU={"Открывать меню","У курсора","Сохранённая позиция"},
+    koKR={"휠 열기","커서 위치","저장된 위치"},
+    zhCN={"打开转盘","鼠标位置","已保存的位置"},
+    zhTW={"開啟轉盤","游標位置","已儲存的位置"},
+}
+ns.positionText=positionText[locale] or positionText.enUS
