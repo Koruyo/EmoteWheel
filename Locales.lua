@@ -177,3 +177,12 @@ local mapText={
     zhTW={"小地圖圖示","左鍵開啟","顯示小地圖圖示，不影響資料面板中的入口。"},
 }
 ns.mapText=mapText[locale] or mapText.enUS
+
+local playEmoteHint={
+    enUS="Left click to perform this emote", deDE="Linksklick führt das Emote aus",
+    frFR="Clic gauche pour jouer cette émote", esES="Clic izquierdo para realizar el gesto",
+    itIT="Clic sinistro per eseguire il gesto", ptBR="Clique esquerdo para executar o gesto",
+    ruRU="ЛКМ для выполнения эмоции", koKR="왼쪽 클릭으로 감정표현 사용",
+    zhCN="左键使用此表情", zhTW="左鍵使用此表情",
+}
+ns.playEmoteHint=playEmoteHint[locale] or playEmoteHint.enUS

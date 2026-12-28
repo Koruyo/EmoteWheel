@@ -759,3 +759,44 @@ assert(not icons.visible and EmoteWheelDB.hide)
 broker.launcher.OnClick(nil,"LeftButton")
 assert(list:IsShown() and not panel:IsShown())
 print("OK: minimap settings, slash sync, late panel, broker clicks and LibDBIcon")
+
+-- Even with a filter popup open, the first click performs the visible emote.
+local clicked=findEmote("/bark")
+assert(clicked.item.token=="BARK")
+byText("Alle Kategorien"):OnClick()
+local calls=0
+C_ChatInfo={PerformEmote=function(token)
+    assert(token=="BARK")
+    calls=calls+1
+    return false
+end}
+played=nil
+clicked:OnClick("LeftButton")
+assert(calls==1 and played=="bark" and list:IsShown())
+played=nil
+shift=true
+clicked:OnClick("LeftButton")
+shift=false
+clicked.pin:OnClick("LeftButton")
+assert(calls==1 and not played)
+ns.setEnabled("bark",false)
+clicked:OnClick("LeftButton")
+assert(calls==2 and not played)
+ns.setEnabled("bark",true)
+C_ChatInfo=nil
+byText("Zurücksetzen"):OnClick()
+local playedTokens={}
+repeat
+    for _,row in ipairs(frames) do
+        if row.parent==list and rawget(row,"item") and row:IsShown() then
+            performed=nil
+            row:OnClick("LeftButton")
+            assert(performed==row.item.token and list:IsShown() and not playedTokens[performed])
+            playedTokens[performed]=true
+        end
+    end
+    local before=EmoteWheelDB.listState.page
+    list:OnMouseWheel(-1)
+until before==EmoteWheelDB.listState.page
+for token in pairs(seen) do assert(playedTokens[token],token) end
+print("OK: 251 list clicks, open dropdown, local sound, muted sound and favorite clicks")

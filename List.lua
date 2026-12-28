@@ -186,6 +186,8 @@ local function createList()
     for i=1,pageSize do
         local row=CreateFrame("Button",nil,frame)
         rows[i]=row
+        row:EnableMouse(true)
+        row:RegisterForClicks("LeftButtonUp")
         row:SetSize(576,33)
         row:SetPoint("TOPLEFT",18,-113-(i-1)*34)
         local bg=row:CreateTexture(nil,"BACKGROUND")
@@ -206,6 +208,7 @@ local function createList()
         row.voice:SetSize(21,21)
         local pin=CreateFrame("Button",nil,row)
         row.pin=pin
+        pin:RegisterForClicks("LeftButtonUp")
         pin:SetSize(28,28)
         pin:SetPoint("RIGHT",-6,0)
         local star=pin:CreateTexture(nil,"ARTWORK")
@@ -222,14 +225,21 @@ local function createList()
             GameTooltip:Show()
         end)
         pin:SetScript("OnLeave",function() GameTooltip:Hide() end)
-        row:SetScript("OnClick",function()
-            if menu:IsShown() then menu:Hide() return end
+        row:SetScript("OnClick",function(self)
+            local item=self.item
+            if not item then return end
+            menu:Hide()
             search:ClearFocus()
-            if IsShiftKeyDown() then toggle() else ns.perform(row.item) end
+            if IsShiftKeyDown() then
+                toggle()
+            else
+                ns.perform(item)
+            end
         end)
         row:SetScript("OnEnter",function(self)
             GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
             GameTooltip:AddLine(self.item.label,1,.82,.36)
+            GameTooltip:AddLine(ns.playEmoteHint,1,1,1,true)
             if ns.hasVoice(self.item.token) then GameTooltip:AddLine(ns.nativeHint,.4,1,.87,true) end
             GameTooltip:AddLine(ns.favText[self.item.pin and 3 or 2],1,1,1,true)
             GameTooltip:Show()

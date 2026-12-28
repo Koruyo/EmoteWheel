@@ -27,7 +27,7 @@ Das **Listensymbol unten im Hauptrad** oder `/ew list` öffnet die Übersicht. D
 Die Liste merkt sich Suchtext, Kategorie, Untergruppe, Favoritenfilter, WoW-Ton und Seite accountweit. Wenn die gespeicherte Seite wegfällt, öffnet sich die letzte verfügbare Seite. Nach einer Filteränderung beginnt die Liste wieder auf Seite 1.
 
 - Suche nach Namen, Emote-Kennung, lokalisiertem Befehl oder Kategorie. Die Suche lässt sich mit Kategorie, Untergruppe, Favoriten und **WoW-Ton** kombinieren.
-- Klicke auf eine Zeile, um das Emote auszuführen. Ein Klick auf den Stern fügt es den Favoriten im Rad hinzu oder entfernt es. **Zurücksetzen** löscht die gespeicherten Filter und den Suchtext und springt auf Seite 1.
+- Ein Linksklick auf Symbol, Namen oder Zeile führt das Emote wie im Rad aus und spielt den zugehörigen Sound gemäß deinen Einstellungen ab. Die Liste bleibt geöffnet. Ein Klick auf den Stern fügt es den Favoriten im Rad hinzu oder entfernt es. **Zurücksetzen** löscht die gespeicherten Filter und den Suchtext und springt auf Seite 1.
 - Ein **türkisfarbener Lautsprecher** kennzeichnet in beiden Ansichten bekannte WoW-Töne, die andere Spieler in der Nähe hören können. Die Markierung beruht auf den Spieldaten, dem Volk und bekannten vertonten Animationen. Sie garantiert keine Wiedergabe. Die zusätzlichen Sounds von EmoteWheel hörst nur du.
 
 ## Radgröße und Transparenz
