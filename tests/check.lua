@@ -69,7 +69,8 @@ local function size(page)
     return total
 end
 assert(size(ns.build())==28)
-assert(ns.build()[1].children[1].children[1].label=="Lachen")
+local laughCommand=ns.build()[1].children[1].children[1]
+assert(laughCommand.label=="Lachen" and laughCommand.command=="lachen")
 for i=501,527 do _G["EMOTE"..i.."_TOKEN"]=nil end
 EMOTE61_TOKEN,EMOTE62_TOKEN=nil,nil
 local x,y,performed,loader,disk
@@ -176,6 +177,7 @@ load("Hotkeys")
 load("Theme")
 load("Tooltip")
 load("Settings")
+load("Macro")
 load("Wheel")
 load("List")
 load("Minimap")
@@ -408,6 +410,23 @@ print("OK: local SFX, mute, voiced tokens, race-specific sounds")
 C_ChatInfo={PerformEmote=function() return true end}
 click(4,8)
 assert(not played)
+do
+    local draft,warning="",nil
+    local oldErrors=UIErrorsFrame
+    UIErrorsFrame={AddMessage=function(_,text) warning=text end}
+    ChatFrameUtil={
+        ChooseBoxForSend=function() return {GetNumLetters=function() return #draft end} end,
+        GetActiveWindow=function() return nil end,
+        OpenChat=function(text) assert(draft=="") draft=text end,
+    }
+    ns.perform(laughCommand)
+    assert(draft=="/lachen" and not warning and not played)
+    draft="Entwurf"
+    ns.perform(laughCommand)
+    assert(draft=="Entwurf" and warning=="/lachen" and not played)
+    ChatFrameUtil=nil
+    UIErrorsFrame=oldErrors
+end
 
 -- Exercise the minimap callback and real controls against the frame stubs.
 EmoteWheelMinimapButton:OnClick("RightButton")
@@ -1254,3 +1273,80 @@ for _,row in ipairs(frames) do
 end
 assert(chatLine and not played and not performed)
 print("OK: hover previews in wheel, favorites and list without playback")
+
+-- Simulate only the hardware-click boundary. WoW itself runs the secure macro.
+do
+    local proxies={}
+    function RegisterStateDriver(button,key,condition)
+        assert(not combat and key=="lock" and condition=="[combat] combat; free")
+        proxies[#proxies+1]=button
+    end
+    function methods:SetAttribute(key,value)
+        assert(not combat)
+        self[key]=value
+    end
+    methods.IsVisible=methods.IsShown
+    function methods:GetRect() return 0,0,self.width,self.height end
+    function methods:IsMouseOver() return true end
+    function IsInInstance() return true,"pvp" end
+    local function release(button,command)
+        if rawget(button,"OnMouseUp") then button:OnMouseUp("LeftButton") end
+        button:PreClick("LeftButton")
+        if command then
+            assert(button["*type1"]=="macro" and button["*macrotext1"]==command)
+        else
+            assert(not rawget(button,"*type1"))
+        end
+        button:PostClick("LeftButton")
+        assert(not rawget(button,"*type1") and not performed)
+    end
+    laugh.command=laughCommand.command
+    combat=true
+    list:OnUpdate()
+    assert(#proxies==0)
+    combat=false
+    assert(findEmote("/lol").item==laugh)
+    list:OnUpdate()
+    local row=proxies[1]
+    assert(row:IsShown() and row.width==542)
+    row:OnMouseDown("LeftButton")
+    release(row,"/lachen")
+    row:OnMouseDown("LeftButton")
+    findEmote("bark")
+    release(row,nil)
+    ns.openWheel()
+    local button=proxies[#proxies]
+    assert(not row:IsShown() and button:IsShown())
+    local function press(i,n,r)
+        point(i,n,r)
+        wheel:OnUpdate()
+        button:OnMouseDown("LeftButton")
+    end
+    press(laugh.pin,8,52)
+    release(button,"/lachen")
+    press(laugh.pin,8,52)
+    point(1,8,136)
+    release(button,nil)
+    press(2,8)
+    release(button,nil)
+    press(1,4)
+    release(button,nil)
+    press(1,8)
+    release(button,"/lachen")
+    shift=true
+    press(1,8)
+    release(button,nil)
+    shift=false
+    press(1,8)
+    combat=true
+    button:Hide() -- secure state driver
+    wheel:OnUpdate()
+    release(button,nil)
+    combat=false
+    wheel:OnUpdate()
+    assert(button:IsShown())
+    function IsInInstance() return false,"none" end
+    wheel:OnUpdate()
+    assert(not button:IsShown())
+    print("OK: battleground macros, row changes, wheel, favorites, dragging, shift and combat")
+end

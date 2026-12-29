@@ -194,6 +194,7 @@ local function createList()
     frame:EnableMouseWheel(true)
     frame:SetScript("OnMouseWheel",function(_,d) turn(d>0 and -1 or 1) end)
 
+    local syncRows={}
     for i=1,pageSize do
         local row=CreateFrame("Button",nil,frame)
         rows[i]=row
@@ -231,16 +232,30 @@ local function createList()
             ns.tip:Show()
         end)
         pin:SetScript("OnLeave",function() ns.tip:Hide() end)
-        row:SetScript("OnClick",function(self)
+        local function choose(self,macro)
             local item=self.item
             if not item then return end
             menu:Hide()
             search:ClearFocus()
             if IsShiftKeyDown() then
                 toggle()
+            elseif macro then
+                return item
             else
                 ns.perform(item)
             end
+        end
+        row:SetScript("OnClick",function(self) choose(self,false) end)
+        local pressed
+        syncRows[i]=ns.macroButton(row,function()
+            if pressed and pressed==row.item and row:IsMouseOver() then
+                return choose(row,true)
+            end
+        end,function(proxy)
+            proxy:SetScript("OnMouseDown",function() pressed=row.item end)
+            proxy:SetPropagateMouseMotion(true)
+            proxy:EnableMouseWheel(true)
+            proxy:SetScript("OnMouseWheel",function(_,d) turn(d>0 and -1 or 1) end)
         end)
         row:SetScript("OnEnter",function(self)
             ns.tip:SetOwner(self,"ANCHOR_RIGHT",self.item.icon)
@@ -301,8 +316,18 @@ local function createList()
     search:SetScript("OnTextChanged",function()
         if search:GetText()~=state.search then refresh(true) end
     end)
-    frame:SetScript("OnHide",function() search:ClearFocus() menu:Hide() ns.tip:Hide() end)
-    frame:SetScript("OnShow",function() refresh(false) end)
+    local function syncButtons(enabled)
+        -- Leave the favorite star and its margins uncovered.
+        for _,sync in ipairs(syncRows) do sync(enabled,34) end
+    end
+    frame:SetScript("OnUpdate",function() syncButtons(ns.useMacros()) end)
+    frame:SetScript("OnHide",function()
+        syncButtons(false)
+        search:ClearFocus()
+        menu:Hide()
+        ns.tip:Hide()
+    end)
+    frame:SetScript("OnShow",function() refresh(false) syncButtons(ns.useMacros()) end)
     return frame
 end
 

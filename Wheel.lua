@@ -132,7 +132,9 @@ local function cancelDrag()
     hover=nil
 end
 
+local syncMacro
 wheel:SetScript("OnHide",function()
+    syncMacro(false)
     adjustment=nil
     cancelDrag()
     moveRim:Hide()
@@ -330,8 +332,12 @@ end
 
 function ns.perform(item)
     local send=C_ChatInfo and C_ChatInfo.PerformEmote or DoEmote
-    local restricted=send(item.token)
-    if not restricted then ns.playEffect(item.token) end
+    -- Match ChatFrameEditBoxBaseMixin: a true result means restricted.
+    if send(item.token) then
+        ns.offerChatCommand(item)
+    else
+        ns.playEffect(item.token)
+    end
 end
 
 -- Check again on release so a fast drag between two frames is never a click.
@@ -448,7 +454,9 @@ resizeButton:SetScript("OnMouseDown",function(_,button)
 end)
 resizeButton:SetScript("OnMouseUp",finishAdjustment)
 
+local pressed
 wheel:SetScript("OnUpdate",function()
+    syncMacro(ns.useMacros())
     if adjustment then adjust() return end
     local x,y=pointer()
     if drag then
@@ -466,7 +474,7 @@ wheel:SetScript("OnUpdate",function()
     selectSlot(hit(x,y))
 end)
 
-wheel:SetScript("OnMouseUp",function(_,button)
+local function mouseUp(_,button,macro)
     if adjustment then finishAdjustment(nil,button) return end
     if button~="LeftButton" or not drag then return end
     local x,y=pointer()
@@ -477,12 +485,12 @@ wheel:SetScript("OnMouseUp",function(_,button)
     if active and to>0 then
         movePin(from,to)
         showPage(root)
-    elseif not active and from==to then
+    elseif not macro and not active and from==to then
         ns.perform(pins[from])
     end
-end)
+end
 
-wheel:SetScript("OnMouseDown",function(_,button)
+local function mouseDown(_,button,macro)
     if adjustment then return end
     if drag then cancelDrag() return end
     local x,y=pointer()
@@ -511,14 +519,47 @@ wheel:SetScript("OnMouseDown",function(_,button)
                 showPage(current)
             end
         elseif index>8 then
+            if macro then pressed=item end
             drag={from=index-8,x=x,y=y}
         elseif item.children then
             history[#history+1]=current
             showPage(item.children)
+        elseif macro then
+            pressed=item
         else
             ns.perform(item)
         end
     end
+end
+wheel:SetScript("OnMouseDown",mouseDown)
+wheel:SetScript("OnMouseUp",mouseUp)
+
+syncMacro=ns.macroButton(wheel,function()
+    local item=pressed
+    pressed=nil
+    if not item or IsShiftKeyDown() then return end
+    local x,y=pointer()
+    if drag then updateDrag(x,y) end
+    if drag and drag.active then return end
+    if entry(hit(x,y))==item then return item end
+end,function(macro)
+    macro:SetScript("OnHide",function()
+        pressed=nil
+        adjustment=nil
+        cancelDrag()
+        moveRim:Hide()
+    end)
+    macro:SetScript("OnMouseDown",function(self,button)
+        pressed=nil
+        mouseDown(self,button,true)
+    end)
+    macro:SetScript("OnMouseUp",function(self,button)
+        if drag then
+            updateDrag(pointer())
+            if drag.active then pressed=nil end
+        end
+        mouseUp(self,button,true)
+    end)
 end)
 
 function ns.emoteRoot()
@@ -606,6 +647,7 @@ function ns.openWheel()
     applyAppearance()
     place(x,y)
     wheel:Show()
+    syncMacro(ns.useMacros())
     EmoteWheelDB.lastView="wheel"
 end
 

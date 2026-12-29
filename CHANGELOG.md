@@ -1,5 +1,10 @@
 # EmoteWheel
 
+## 0.25.3
+
+- Use secure macro buttons for wheel, favorite and list clicks in battlegrounds outside combat. During combat retain the regular emote call and chat fallback.
+- When WoW restricts an emote, offer its localized slash command for confirmation with Enter. Preserve existing chat drafts.
+
 ## 0.25.1
 
 - Highlight the draggable rim with theme colors and four-way arrows on hover and during movement. Locking the wheel disables the highlight.

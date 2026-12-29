@@ -17,6 +17,25 @@ function ns.chatExample(token)
     return actor.." "..phrase.."."
 end
 
+-- Only offer a command supplied by the client. The player confirms with Enter.
+function ns.offerChatCommand(item)
+    local command=item.command
+    if not command or command=="" then
+        UIErrorsFrame:AddMessage(item.label.." – "..(ERR_NOT_AVAILABLE or "EmoteWheel"),1,.45,.2)
+        return
+    end
+    local text="/"..command
+    if ChatFrameUtil and ChatFrameUtil.OpenChat and ChatFrameUtil.ChooseBoxForSend
+        and not CHAT_FOCUS_OVERRIDE and not ChatFrameUtil.GetActiveWindow() then
+        local box=ChatFrameUtil.ChooseBoxForSend()
+        if box and box:GetNumLetters()==0 then
+            ChatFrameUtil.OpenChat(text)
+            return
+        end
+    end
+    UIErrorsFrame:AddMessage(text,1,.45,.2)
+end
+
 function ns.chatHint(item)
     local line=ns.chatExample(item.token)
     if line then ns.tip:AddLine(ns.chatLabel.." ≈ "..line,1,.62,.25,true) end

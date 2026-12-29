@@ -14,7 +14,7 @@
 ## Notes-zhCN: 使用环形菜单选择表情。/ew
 ## Notes-zhTW: 使用環形選單選擇表情。/ew
 ## Author: Koruyo
-## Version: 0.25.1
+## Version: 0.25.3
 ## X-License: MIT
 ## SavedVariables: EmoteWheelDB
 ## IconTexture: Interface\AddOns\EmoteWheel\Media\Original\Icon.png
@@ -31,6 +31,7 @@ Hotkeys.lua
 Theme.lua
 Tooltip.lua
 Settings.lua
+Macro.lua
 Wheel.lua
 List.lua
 Minimap.lua

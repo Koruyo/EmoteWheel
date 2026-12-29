@@ -4,6 +4,10 @@ Ein eigenständiges Emote-Rad für WoW Forever (Interface 16001). Wähle mit der
 
 ![Onyxia mit geflügeltem Drachenkopf und violetten Smileys](OnyxiaPreview.png)
 
+**Schlachtfelder** – Außerhalb des Kampfes löst ein Linksklick im Rad, in den Favoriten oder in der Liste den lokalisierten Emote-Befehl über einen geschützten Makrobutton aus. Du musst dafür kein eigenes Makro anlegen. Im Kampf wechselt das Addon zum normalen Emote-Aufruf. Nach Kampfende ist der Makrobutton wieder aktiv.
+
+Wenn WoW den normalen Emote-Aufruf des Addons einschränkt, trägt EmoteWheel den vom Client gelieferten Befehl in den Chat ein. Bestätige mit **Enter** oder brich mit **Esc** ab. Ist der Chat schon aktiv oder enthält er einen Entwurf, erscheint der Befehl stattdessen als Hinweis.
+
 ## Einstellungen
 
 Über das Zahnrad, einen Rechtsklick auf das Minimap-Symbol oder `/ew settings` öffnest du drei Tabs.

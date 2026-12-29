@@ -25,7 +25,7 @@ function ns.build()
             for _,item in ipairs(group.children) do
                 local token = item.token
                 if not filter or known[token] then
-                    items[#items+1] = {label=ns.emoteLabel(token,known[token]), icon=item.icon, token=token}
+                    items[#items+1] = {label=ns.emoteLabel(token,known[token]), icon=item.icon, token=token, command=known[token]}
                     known[token] = nil
                 end
             end
@@ -36,7 +36,7 @@ function ns.build()
         if category == ns.catalog[#ns.catalog] and next(known) then
             local extras = {}
             for token,label in pairs(known) do
-                extras[#extras+1] = {token=token, label=label~="" and label or token:lower(), icon=category.icon}
+                extras[#extras+1] = {token=token, command=label, label=label~="" and label or token:lower(), icon=category.icon}
             end
             table.sort(extras, function(a,b) return a.token < b.token end)
             local page = groups
